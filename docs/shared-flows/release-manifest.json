@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-03",
+  "timezone": "America/Guayaquil",
+  "createdAt": "2026-12-03T20:40:33.540Z",
+  "repository": "https://github.com/PPNDEV/promoweapp-movil",
+  "branch": "codex/shared-flows-20261203",
+  "baselineCommit": "cb195274f56e1cd4188553c3d3fb0ffc0046725b",
+  "implementationCommit": "5f161731035d013fa5bb5490adfd5973369ae2a2",
+  "sourceTrees": {
+    "frontend": "740c5d8580ab7ad35e95e8f702a67ead49201fc4",
+    "functions": "c6f6acb87df0030fbf4e3caa48a2d8f06f0c2db4",
+    "mobile": "fe9ec69ad143d6d2eec6ad304afc8f790fd446d9",
+    "src": "c9df8ed3ad996fbdc69ca8054c27a64af27416e7",
+    "scripts": "5d9b312955b6e933556bbf8364d86c1fac0cd7f3"
+  },
+  "status": "Implementation and development evidence ready for review; integral and production acceptance pending",
+  "documentaryBaseline": {
+    "source": "APP MOVIL in shared PROMOWEAPP OneDrive",
+    "ersRevision": "3.0",
+    "originalCpCount": 15,
+    "originalCpStatus": "Pendiente",
+    "originalMatrixModified": false,
+    "rnfPresent": [
+      "RNF-01",
+      "RNF-02",
+      "RNF-03",
+      "RNF-04",
+      "RNF-05",
+      "RNF-06"
+    ],
+    "rnf07And08Present": false
+  },
+  "environment": {
+    "projectId": "demo-promoweapp",
+    "region": "us-central1",
+    "rtdbNamespace": "demo-promoweapp-default-rtdb",
+    "host": "127.0.0.1",
+    "ports": {
+      "auth": 22099,
+      "functions": 22001,
+      "firestore": 22080,
+      "database": 22000,
+      "storage": 22199
+    },
+    "accountsAndContent": "fictional",
+    "productionWrites": false,
+    "productionDeployment": false,
+    "githubPush": false
+  },
+  "validation": {
+    "unit": {
+      "backend": {
+        "passed": 75,
+        "failed": 0,
+        "node": "22",
+        "evidence": "evidence/consolidated-backend-unit.txt"
+      },
+      "web": {
+        "passed": 79,
+        "failed": 0,
+        "evidence": "evidence/web-review-context-unit.txt"
+      },
+      "mobile": {
+        "passed": 18,
+        "failed": 0,
+        "evidence": "evidence/mobile-unit.txt"
+      },
+      "sharedCatalog": {
+        "passed": 8,
+        "failed": 0,
+        "evidence": "evidence/shared-catalog-unit.txt"
+      },
+      "totalPassed": 180
+    },
+    "editorialIntegration": {
+      "passed": 12,
+      "failed": 0,
+      "evidence": "evidence/editorial-integration.json",
+      "coldRun": "evidence/editorial-integration-cold.json",
+      "versionLedger": "evidence/editorial-post-run-ledger.json"
+    },
+    "servicesIntegration": {
+      "passed": 11,
+      "failed": 0,
+      "evidence": "evidence/services-integration.json",
+      "email": "simulated",
+      "push": "simulated; zero provider/device delivery claims",
+      "captcha": "emulator-only verification; no real score"
+    },
+    "surveyDeletion": {
+      "passed": 3,
+      "failed": 0,
+      "evidence": "evidence/survey-deletion-integration.json"
+    },
+    "securityRules": [
+      "evidence/admin-index-rules.json",
+      "evidence/focused-rule-hardening.json",
+      "evidence/campaign-rule-hardening.json",
+      "evidence/survey-client-write-hardening.json"
+    ],
+    "ui": {
+      "completedChecks": 13,
+      "passed": 13,
+      "editorialCrossDecisions": 4,
+      "mobileSurface": "Expo Web",
+      "physicalDevices": 0,
+      "evidence": "evidence/ui-cross-client.json",
+      "report": "ui-validation.md",
+      "remaining": "Review moderation, survey/statistics/campaign visual flows, final responsive and native acceptance; browser control stopped."
+    },
+    "sourceAudit": "evidence/release-review.json",
+    "integralCpApproved": 0
+  },
+  "builds": {
+    "web": {
+      "status": "passed",
+      "command": "npm --prefix frontend run build",
+      "artifact": "frontend/dist",
+      "fileCount": 173,
+      "inventorySha256": "c14601126d6ad8534dc469cb112cf96b89e87bed8c000fc154d080a4a7d89911",
+      "evidence": "evidence/web-review-context-clone-build.txt"
+    },
+    "mobile": {
+      "status": "passed",
+      "typecheck": "passed",
+      "expo": "58.0.26",
+      "appVersion": "1.0.2",
+      "androidVersionCode": 3,
+      "sourceTreeSha256": "5cde001dd6bd6e8e29feaf24b8c17b1f1889a92a3079211850fe31ed229a29d0",
+      "sourceFilesHashed": 79,
+      "command": "expo export --platform all",
+      "artifact": "mobile/dist-shared-flows",
+      "fileCount": 83,
+      "inventorySha256": "d0f1423e510b0e07b77314905717748822ec801c29970ccf6e8a102f2c22d9de",
+      "bundles": [
+        {
+          "path": "_expo/static/js/android/index-40a8f4c6ec44863ee33fba9bb4586b89.hbc",
+          "bytes": 4894335,
+          "sha256": "62fa2d275b5881679d30c9aec307dc3b0cbe163708eb03fa6a06fb28af17d794"
+        },
+        {
+          "path": "_expo/static/js/ios/index-87971dc014ada3f3fe3fa6e86e39da64.hbc",
+          "bytes": 4890277,
+          "sha256": "508f84392eff84168564e6d0544e3effefb836d5acc5761ced0779e182fdc5de"
+        },
+        {
+          "path": "_expo/static/js/web/index-8f69947fba9754eb9b8c5c0b7bffdeb7.js",
+          "bytes": 46698,
+          "sha256": "25d21df53bbcc53857f62e5c03724b10e9449f08c91f582fae7ff87530f70516"
+        },
+        {
+          "path": "_expo/static/js/web/index-ed26ffc0a8832b3b44248df325fd3485.js",
+          "bytes": 2855954,
+          "sha256": "27a9c8ec8bdc065b7ddf945df394423da2da44a46414c5fc1f2d249f45624244"
+        },
+        {
+          "path": "_expo/static/js/web/index-f58376b8d6e703748e5b670c775a070a.js",
+          "bytes": 62545,
+          "sha256": "6828ce0c5b85d559639859693ffd3bb600458a58e7eccfa52036cc6cd21e6489"
+        }
+      ],
+      "nativeApkAabIpa": false,
+      "evidence": "evidence/mobile-build.json"
+    }
+  },
+  "observedLatencyMs": {
+    "existingInboxInitialEvent": [
+      7,
+      9
+    ],
+    "warmSubmissionToQueue": [
+      41,
+      52,
+      54,
+      70
+    ],
+    "warmApprovalToPublication": [
+      57,
+      59
+    ],
+    "coldSubmissionToQueue": 2745,
+    "coldApprovalToPublication": 2886,
+    "ownerProjectionObservedRange": [
+      80,
+      2705
+    ],
+    "limit": "Local emulator measurements of different operations, not a universal SLA or native performance acceptance."
+  },
+  "fingerprints": {
+    "package-lock.json": "ec40a3d8bb1d01c8521986aa714c8f29c31f5063e36bf9a9746b5391db599381",
+    "frontend/package-lock.json": "2c2f9607e86b577ccfaffda570156c3d0b8105ba02f03c0d4d7be2fb1bff4607",
+    "functions/package-lock.json": "a52900f0b1ead5612ac4e4f8adf7ab5269c78a79561404babded5cf0906f870e",
+    "mobile/package-lock.json": "feee399a40678d6ae80177ff40b8ae5038eb9ac7c66a37d7dd3b15ff12966cbd",
+    "firebase.json": "ba683725e7015a1c83f0252a837bad01d931f1cbdb95eb2e5c2bbd1fd0d06402",
+    "firebase.emulators.json": "f54b00469e4fae61c50c2d2de5ac5fefa7ff6c96a20ed580f69c67c6ecc7805a",
+    "firestore.rules": "646ccad01aeccb47b6613cbc0eaffcab846ce167ce3206c52be88b7eff271d9f",
+    "firestore.indexes.json": "b099950d424dba434d45c993b4230e0ea0708307d918ef70ddc84e5cbb0354fb",
+    "database.rules.json": "225695a3188e68ee9aaa1046f77780da5c6908a0f0dea28bcfab1ebe52e4ae73",
+    "storage.rules": "bf6f02f50db83af960a1143d7d941f27ef1d482bd780d9224237de64e44a7fb2"
+  },
+  "outstanding": [
+    {
+      "owner": "Mobile team / QA / GAD",
+      "item": "Create and install signed Android/iOS builds; GPS, physical QR, permissions, airplane mode, process termination, reconnection, battery/data, accessibility and provider delivery."
+    },
+    {
+      "owner": "Mobile team / director / GAD",
+      "item": "Resolve or explicitly approve iOS 14 ERS versus SDK 58 minimum iOS 16.4; session renewal, Firestore projection, SDK/REST and Expo/FCM deviations."
+    },
+    {
+      "owner": "Backend / QA",
+      "item": "Investigate or agree cold invocation and owner projection latency before accepting 2 s target."
+    },
+    {
+      "owner": "Web/mobile QA",
+      "item": "Complete remaining P1 interface walkthroughs and responsive/theme/keyboard review after browser control is restored."
+    },
+    {
+      "owner": "Backend / GAD",
+      "item": "Real reCAPTCHA v3, mail and push configuration and receipt; no simulated response counts as delivered."
+    },
+    {
+      "owner": "Authorized operator / reviewer",
+      "item": "Verify deployed version, backups and production incident; review coordinated deployment and rollback before authorization."
+    },
+    {
+      "owner": "Team / director / GAD",
+      "item": "Formal CP-001–015 and RT-01–05 acceptance, Manual de Marca comparison, training, stores and support."
+    },
+    {
+      "owner": "Technical team",
+      "item": "Instrument coverage, complexity, full lint and dependency security acceptance required by RNF-06."
+    }
+  ],
+  "deploymentPlan": "deployment-review.md",
+  "acceptanceMatrix": "acceptance-matrix.md",
+  "roleManuals": "role-manuals.md"
+}
