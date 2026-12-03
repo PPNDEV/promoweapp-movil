@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "content": {
+      ".read": true,
+      ".write": false
+    },
+    "contentPending": {
+      ".indexOn": "ownerUid",
+      ".read": "auth != null && auth.token.role == 'administrador'",
+      ".write": false
+    }
+  }
+}

@@ -1,0 +1,55 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function currentUserPublicDoc() {
+      return firestore.get(
+        /databases/(default)/documents/usersPublic/$(request.auth.uid)
+      );
+    }
+
+    function canEditContent() {
+      return isSignedIn()
+        && currentUserPublicDoc().data.active == true
+        && (
+          currentUserPublicDoc().data.role == "administrador"
+          || currentUserPublicDoc().data.role == "editor"
+        );
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && currentUserPublicDoc().data.active == true
+        && currentUserPublicDoc().data.role == "administrador";
+    }
+
+    function isValidContentImage() {
+      return request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+
+    match /cms/{ownerUid}/{node}/{contentId}/{variant} {
+      allow read: if true;
+      allow create, update: if canEditContent()
+        && (isAdmin() || ownerUid == request.auth.uid)
+        && variant in ["detail", "thumbnail"]
+        && isValidContentImage();
+      allow delete: if canEditContent()
+        && (isAdmin() || ownerUid == request.auth.uid);
+    }
+
+    // Los recursos publicados previamente siguen siendo públicos, pero todas
+    // las escrituras nuevas deben usar la ruta canónica anterior.
+    match /cms/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

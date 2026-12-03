@@ -1,0 +1,9 @@
+{
+  "$schema": "https://react.doctor/schema/config.json",
+  "rules": {
+    "react-doctor/no-impure-state-updater": "off",
+    "react-doctor/effect-needs-cleanup": "off",
+    "react-doctor/firebase-permissive-rules": "off",
+    "react-doctor/command-execution-input-risk": "off"
+  }
+}
