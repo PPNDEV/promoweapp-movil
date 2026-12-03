@@ -4,7 +4,7 @@ Este repositorio incluye la app Expo en [mobile/](mobile/), el frontend web actu
 
 ## Web actual y entorno común de verificación
 
-La entrega del 3 de diciembre de 2026 integra la web reconstruida que se verificó localmente con el backend canónico. `npm run dev`, `npm run build` y `npm run preview` delegan al proyecto Vite de `frontend/`. Firebase Hosting sirve `frontend/dist`. No se ha desplegado esta entrega en producción.
+La entrega del 3 de diciembre de 2026 integra la web reconstruida y la app Expo con el backend canónico. En producción, [el portal](https://promoweapp.web.app/) y [la app para navegador](https://promoweapp.web.app/app/) comparten Firebase Hosting. `npm run dev`, `npm run build` y `npm run preview` delegan a Vite. `npm run build:hosting` prepara ambos clientes web para Firebase.
 
 Con Node.js 22.12 o posterior:
 
@@ -69,7 +69,7 @@ La app Expo usa su propio paquete `mobile/`. La envoltura Capacitor heredada se 
 ## Ejecutar la app móvil
 
 1. Usa Node.js 22 o posterior y una versión de Expo Go compatible con el SDK indicado en [mobile/package.json](mobile/package.json).
-2. Copia [mobile/.env.example](mobile/.env.example) a mobile/.env.local y completa la configuración pública de Firebase del entorno acordado con el equipo. El arranque también puede tomar estas variables de un .env en la raíz.
+2. La configuración pública de Promoweapp se carga por defecto. Para usar otro entorno, copia [mobile/.env.example](mobile/.env.example) a `mobile/.env.local` y completa sus valores. Activa los emuladores para trabajar con cuentas y contenido ficticios.
 3. En la carpeta mobile, ejecuta:
 
    ~~~sh

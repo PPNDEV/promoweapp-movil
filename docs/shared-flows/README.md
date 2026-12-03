@@ -18,7 +18,7 @@ También se incorporan encuesta anónima y estadísticas comunes, reseñas moder
 - [README raíz](../../README.md): instalación y entorno ficticio reproducible. Ejecutar `prepare:demo` antes de emuladores y sembrar solo un entorno de ensayo nuevo.
 - [Manifiesto de entrega](release-manifest.json): commit de implementación, huellas, compilaciones, verificaciones y pendientes.
 
-No se incluyen credenciales, secretos ni bases productivas. Los scripts de integración se restringen al proyecto `demo-promoweapp` y emuladores locales. El despliegue y los cambios de datos de producción quedan para revisión y autorización, según el encargo.
+Los scripts de integración usan el proyecto `demo-promoweapp` y emuladores locales. La publicación posterior, los resultados de producción y su referencia de reversión se registran en el [PR #1](https://github.com/PPNDEV/promoweapp-movil/pull/1). Las credenciales y los respaldos productivos se guardan fuera del repositorio.
 
 ## Documentación y evidencia
 
@@ -41,4 +41,4 @@ La matriz original conserva sus 15 casos **Pendiente**. Faltan APK/IPA instalado
 
 Se deben resolver o aceptar expresamente las desviaciones documentadas: iOS 14 de la ERS frente a iOS 16.4 mínimo del SDK actual; sesión máxima de 24 h con nueva autenticación; proyecciones Firestore desde RTDB; Firebase SDK frente a la restricción REST; Expo Push frente al registro FCM directo. Un ensayo de arranque de Functions tardó 2745 ms en crear la bandeja, por encima de 2 s; las mediciones calientes y la carga de una bandeja existente se reportan por separado. La proyección de propietario llegó a 2705 ms. No se acredita un SLA universal a partir de pruebas locales.
 
-El Manual de Marca no estaba en la documentación encontrada. Se conservó el estilo vigente de Promowebapp; el contraste formal con ese manual y la aceptación del GAD siguen pendientes. No hubo despliegue ni push a GitHub en esta entrega.
+El Manual de Marca no estaba en la documentación encontrada. Se conservó el estilo vigente de Promowebapp. Quedan pendientes el contraste formal con ese manual y la aceptación del GAD.

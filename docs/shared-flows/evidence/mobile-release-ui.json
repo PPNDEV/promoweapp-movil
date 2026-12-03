@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-03T21:06:11.192Z",
+  "origin": "https://promoweapp.web.app/app/",
+  "deploymentBundle": "index-e2e1799644e635b3a703aae6c2ee76d3.js",
+  "surface": "Expo Web",
+  "readOnlyProductionChecks": {
+    "catalogueItems": 62,
+    "catalogueFilter": "Caminatas guiadas",
+    "placeDetailRendered": true,
+    "registeredFavoriteToggle": true,
+    "favoriteChangeReverted": true,
+    "emptyReviewState": "Todavía no hay reseñas aprobadas.",
+    "emptyReviewInput": "Completa nombre, cédula y al menos 10 caracteres de comentario.",
+    "loginValidation": "- alert: Ingresa tu correo y contraseña."
+  },
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "documentWidth": 390
+  },
+  "screenshot": "Browser capture timed out",
+  "nonemptyReviewAggregate": {
+    "publicRecord": "Caminatas guiadas",
+    "responseStatus": 200,
+    "approvedCount": 1,
+    "average": 5,
+    "visibleText": "- generic: 5.0 / 5 · 1 reseñas aprobadas"
+  },
+  "confirmedAt": "2026-12-03T21:06:45.869Z"
+}

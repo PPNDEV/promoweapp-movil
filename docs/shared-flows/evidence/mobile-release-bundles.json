@@ -1,0 +1,18 @@
+{
+  "commit": "79f14efc4eafc328f531c30dbcc08a5ee8ad9ad3",
+  "typecheck": "passed",
+  "unitTests": 18,
+  "nativeHermes": [
+    {
+      "file": "_expo/static/js/android/index-a75e5e6aeca5a4c856532ad481bb25ae.hbc",
+      "bytes": 4895253,
+      "sha256": "5c8d69066c7972075517513e95414c06df7fba97607fc0c4499006b592023b63"
+    },
+    {
+      "file": "_expo/static/js/ios/index-a4d0083f28b38bcafd8da8045ff5ad6b.hbc",
+      "bytes": 4890898,
+      "sha256": "76e8611e3d50778fb1055b7fc38762d6c2e1971ebf4cae99974234a60586ed04"
+    }
+  ],
+  "signedStorePackages": false
+}
