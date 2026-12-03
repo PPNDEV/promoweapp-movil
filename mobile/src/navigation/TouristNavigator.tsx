@@ -12,6 +12,7 @@ import PlaceDetailsScreen from '../screens/tourist/PlaceDetailsScreen';
 import LoginScreen from '../screens/LoginScreen';
 import TouristSettingsScreen, { AccountSettingsScreen } from '../screens/tourist/TouristSettingsScreen';
 import PublicFormScreen from '../screens/tourist/PublicFormScreen';
+import NotificationDestinationScreen from '../screens/tourist/NotificationDestinationScreen';
 import { usePreferences } from '../context/PreferencesContext';
 
 const Stack = createNativeStackNavigator();
@@ -107,6 +108,7 @@ export default function TouristNavigator() {
         component={LoginScreen}
       />
       <Stack.Screen name="PublicForm" component={PublicFormScreen} />
+      <Stack.Screen name="NotificationDestination" component={NotificationDestinationScreen} />
       <Stack.Screen name="AppSettings" component={AccountSettingsScreen} />
     </Stack.Navigator>
   );

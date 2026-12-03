@@ -1,5 +1,5 @@
 import { httpsCallable } from 'firebase/functions';
-import { functions } from './firebase';
+import { functions, useFirebaseEmulators, emulatorHost, firebaseProjectId } from './firebase';
 
 export const siteOrigin = process.env.EXPO_PUBLIC_WEB_ORIGIN || 'https://promoweapp.web.app';
 
@@ -10,7 +10,11 @@ const endpoints = {
 };
 
 export async function postPublicForm(endpoint: keyof typeof endpoints, payload: object) {
-  const response = await fetch(endpoints[endpoint] || `${siteOrigin}/api/${endpoint}`, {
+  const handlerNames = { reviews: 'submitReview', contact: 'submitContactMessage', survey: 'submitSurvey' };
+  const url = useFirebaseEmulators
+    ? `http://${emulatorHost}:22001/${firebaseProjectId}/us-central1/${handlerNames[endpoint]}`
+    : endpoints[endpoint] || `${siteOrigin}/api/${endpoint}`;
+  const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-03T20:19:27.793Z",
+  "files": [
+    {
+      "file": "frontend/src/components/AdminCampaignHistory.jsx",
+      "sourceSha256": "170e9755aca296f47fd20da476af222b21a628fe2503affff943bad4b2ab8daa",
+      "cloneSha256": "170e9755aca296f47fd20da476af222b21a628fe2503affff943bad4b2ab8daa"
+    },
+    {
+      "file": "frontend/src/recovered/AdminAvisos.jsx",
+      "sourceSha256": "7ad169b09ea5326f67f0886a92397c89d79ab76e6d7865561c0c06525aa9c335",
+      "cloneSha256": "7ad169b09ea5326f67f0886a92397c89d79ab76e6d7865561c0c06525aa9c335"
+    }
+  ],
+  "build": {
+    "cwd": "integrations/promoweapp-movil",
+    "command": "npm run build",
+    "result": "passed",
+    "log": "web-campaign-build.txt"
+  },
+  "unit": {
+    "passed": 75,
+    "failed": 0,
+    "log": "web-campaign-unit.txt"
+  },
+  "security": {
+    "campaignHistoryAdminRead": 200,
+    "editorRead": 403,
+    "anonymousRead": 403,
+    "clientWrite": 403,
+    "clientDelete": 403,
+    "deliveriesRead": 403,
+    "evidence": "campaign-rule-hardening.json"
+  },
+  "uiReview": "Mechanical Impeccable detector returned []; browser visual validation is recorded separately by the primary agent",
+  "productionDeployment": false
+}

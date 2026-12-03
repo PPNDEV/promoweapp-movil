@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-12-03T20:31:22.818Z",
+  "issue": "Detail review link previously selected a default island instead of its published listing",
+  "fix": "Resolve URL module and stable ID against active published catalogue; prefill true backend review target type and island; block unknown context until explicit manual choice",
+  "files": [
+    {
+      "file": "frontend/src/lib/reviewContext.js",
+      "sourceSha256": "a01eedd4c25855cbe2e34629f577e0d2945d017367a189b35dd8b7a10a34c0b6",
+      "cloneSha256": "a01eedd4c25855cbe2e34629f577e0d2945d017367a189b35dd8b7a10a34c0b6"
+    },
+    {
+      "file": "frontend/src/lib/reviewContract.js",
+      "sourceSha256": "15310384b29d4095f0a3109f80eb63344e3a687bb6601306fbe2a7c85867d7ce",
+      "cloneSha256": "15310384b29d4095f0a3109f80eb63344e3a687bb6601306fbe2a7c85867d7ce"
+    },
+    {
+      "file": "frontend/src/recovered/Resenas.jsx",
+      "sourceSha256": "711f93c68f328e1dad65b13f00bbc44687e3d6bce208c62be14baa9c632cb994",
+      "cloneSha256": "711f93c68f328e1dad65b13f00bbc44687e3d6bce208c62be14baa9c632cb994"
+    },
+    {
+      "file": "frontend/src/recovered/App.jsx",
+      "sourceSha256": "77f23d327d4b86a2bc70b64cd6370ec5822f7f03e52b8132c4fcdfb8df4cb4a5",
+      "cloneSha256": "77f23d327d4b86a2bc70b64cd6370ec5822f7f03e52b8132c4fcdfb8df4cb4a5"
+    },
+    {
+      "file": "frontend/src/recovered/AdminLayout.jsx",
+      "sourceSha256": "e2f55b32c151a2edb47ff8b8c10958f75a922453d82937fce06915ce89e8df7a",
+      "cloneSha256": "e2f55b32c151a2edb47ff8b8c10958f75a922453d82937fce06915ce89e8df7a"
+    },
+    {
+      "file": "frontend/test/reviewContract.test.mjs",
+      "sourceSha256": "6a86a28318d4820f6941d3abbaa24a0b551423a35865c8592880b062d0fe7183",
+      "cloneSha256": "6a86a28318d4820f6941d3abbaa24a0b551423a35865c8592880b062d0fe7183"
+    }
+  ],
+  "frontendTests": {
+    "passed": 79,
+    "failed": 0,
+    "focusedReviewTests": 8
+  },
+  "cloneBuild": "passed",
+  "administrativeReviews": "requiresAdmin flag and existing section route guard prevent editor mounting",
+  "browserQA": "Performed separately by primary agent",
+  "productionDeployment": false
+}

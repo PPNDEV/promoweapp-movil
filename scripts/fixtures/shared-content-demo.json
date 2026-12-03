@@ -1,0 +1,24 @@
+{
+  "sections": {},
+  "listings": {
+    "gastronomia": {
+      "demo-gastronomia-01": { "nombre": "Café de ejemplo", "descripcion": "Establecimiento ficticio para ensayar publicaciones y reseñas.", "isla": "Jambelí", "ubicacion": "Ubicación de prueba", "lat": -3.24, "lng": -80.01, "activo": true }
+    },
+    "hospedajes": {
+      "demo-hospedaje-01": { "nombre": "Hospedaje de ejemplo", "descripcion": "Alojamiento ficticio del entorno local.", "isla": "Jambelí", "precio": 25, "lat": -3.241, "lng": -80.012, "activo": true }
+    },
+    "cooperativas": {
+      "demo-transporte-01": { "nombre": "Transporte de ejemplo", "descripcion": "Ruta ficticia para las pruebas del catálogo.", "isla": "Jambelí", "lat": -3.239, "lng": -80.011, "activo": true }
+    },
+    "eventos": {
+      "demo-evento-01": { "nombre": "Evento de ejemplo", "descripcion": "Actividad cultural ficticia para validar el catálogo.", "isla": "San Gregorio", "lat": -3.25, "lng": -80.02, "activo": true }
+    },
+    "actividades": {
+      "demo-actividad-01": { "nombre": "Recorrido de ejemplo", "descripcion": "Actividad ficticia de prueba; no es una oferta turística real.", "isla": "Jambelí", "lat": -3.242, "lng": -80.013, "activo": true }
+    },
+    "floraFauna": {
+      "demo-naturaleza-01": { "nombre": "Especie de ejemplo", "descripcion": "Ficha ficticia para ensayar biodiversidad y traducciones.", "isla": "San Gregorio", "lat": -3.251, "lng": -80.021, "activo": true }
+    }
+  },
+  "galeria": {}
+}

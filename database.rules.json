@@ -5,8 +5,24 @@
       ".write": false
     },
     "contentPending": {
-      ".indexOn": "ownerUid",
-      ".read": "auth != null && auth.token.role == 'administrador'",
+      ".read": "auth != null && auth.token.role == 'administrador' && auth.token.email_verified == true && auth.token.auth_time > now / 1000 - 86400 && root.child('accessByUid').child(auth.uid).child('active').val() == true && root.child('accessByUid').child(auth.uid).child('role').val() == 'administrador' && root.child('accessByUid').child(auth.uid).child('emailVerified').val() == true && auth.token.auth_time >= root.child('accessByUid').child(auth.uid).child('validAfter').val()",
+      ".indexOn": ["ownerUid", "estado", "createdAt"],
+      ".write": false
+    },
+    "contentSubmissions": {
+      ".read": false,
+      ".write": false,
+      "$uid": { ".indexOn": ["createdAt", "estado"] }
+    },
+    "contentSubmissionOwners": { ".read": false, ".write": false },
+    "editorialAuditEvents": { ".read": false, ".write": false },
+    "accessByUid": { ".read": false, ".write": false },
+    "contentHistory": {
+      ".read": false,
+      ".write": false
+    },
+    "contentHistorySequence": {
+      ".read": false,
       ".write": false
     }
   }

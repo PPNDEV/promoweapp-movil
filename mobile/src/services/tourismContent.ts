@@ -312,6 +312,8 @@ export function normalizeTourismItem(
     detail('Horario/Frecuencia', schedule),
     detail('Tarifa referencial', price),
     detail('Plato tipico', firstText(rawItem, ['platoTipico'])),
+    detail('Ingredientes', firstText(rawItem, ['ingredientes'])),
+    detail('Nombre científico', firstText(rawItem, ['nombreCientifico'])),
     detail('Servicios', firstText(rawItem, ['servicios'])),
     detail('Ruta', firstText(rawItem, ['ruta'])),
     detail('Salida', firstText(rawItem, ['puntoSalida'])),

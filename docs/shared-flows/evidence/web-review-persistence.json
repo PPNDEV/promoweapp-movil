@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-03T20:36:29.846Z",
+  "projectId": "demo-promoweapp",
+  "operation": "read-only local Firestore verification of previously clicked web review form",
+  "productionWrites": false,
+  "matchingRecords": 1,
+  "records": [
+    {
+      "reviewId": "q9dh6wOZIOHOaa3kO78h",
+      "targetId": "web-df15df5c-0c42-4254-ae03-214dcc91c374",
+      "targetType": "establecimiento",
+      "status": "pendiente",
+      "rating": 5,
+      "hasRawIdentity": false
+    }
+  ],
+  "limit": "Record persistence is not evidence of subsequent UI moderation or public visibility."
+}

@@ -4,6 +4,9 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import { callBackend, postPublicForm, siteOrigin } from '../../services/backend';
+import { getInstallationId } from '../../services/installation';
+import { useFirebaseEmulators } from '../../services/firebase';
+import { usePreferences } from '../../context/PreferencesContext';
 import { type AppPalette, useAppPalette } from '../../theme';
 
 type Option = { value: string; label: string };
@@ -17,31 +20,23 @@ const editor: Field[] = [
 ];
 const scoreOptions = ['1', '2', '3', '4', '5'].map((value) => ({ value, label: value }));
 const surveyGroups: { title: string; fields: Field[]; description?: string }[] = [
-  { title: 'Datos de la visita', fields: [
-    { key: 'visitor_type', label: 'Tipo de visitante', options: [
-      { value: 'nacional', label: 'Nacional' }, { value: 'extranjero', label: 'Extranjero' },
-    ] },
-    { key: 'nombre', label: 'Nombre' }, { key: 'cedula', label: 'Identificación' },
-    { key: 'country', label: 'País' }, { key: 'province', label: 'Provincia o ciudad' },
-  ] },
-  { title: 'Tu experiencia con Promoweapp', description: 'Califica de 1 (muy baja) a 5 (muy alta).', fields: [
+  { title: 'Tu experiencia con Promoweapp', description: 'Encuesta anónima. Califica de 1 (muy baja) a 5 (muy alta). No solicitamos datos personales.', fields: [
     { key: 'usability_rating', label: 'Facilidad de uso', options: scoreOptions },
     { key: 'design_rating', label: 'Diseño', options: scoreOptions },
     { key: 'information_rating', label: 'Información', options: scoreOptions },
     { key: 'found_information', label: '¿Encontraste lo que buscabas?', options: [
       { value: 'si', label: 'Sí' }, { value: 'parcialmente', label: 'Parcialmente' }, { value: 'no', label: 'No' },
     ] },
-    { key: 'comment', label: 'Comentarios (opcional)', multiline: true },
   ] },
 ];
 
 const captchaKey = process.env.EXPO_PUBLIC_CAPTCHA_SITE_KEY;
-const verificationUrl = captchaKey
-  ? new URL(`/mobile-verificacion.html?sitekey=${encodeURIComponent(captchaKey)}`, siteOrigin).href
-  : '';
 
 export default function PublicFormScreen({ route, navigation }: any) {
   const mode = route.params?.mode === 'editor' ? 'editor' : route.params?.mode === 'contact' ? 'contact' : 'survey';
+  const { language } = usePreferences();
+  const activeCaptchaKey = mode === 'survey' ? process.env.EXPO_PUBLIC_RECAPTCHA_SITE_KEY || captchaKey : captchaKey;
+  const verificationUrl = activeCaptchaKey ? new URL(`/mobile-verificacion.html?sitekey=${encodeURIComponent(activeCaptchaKey)}${mode === 'survey' ? '&provider=recaptcha&action=survey_submit' : ''}`, siteOrigin).href : '';
   const theme = useAppPalette();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
   const { bottom } = useSafeAreaInsets();
@@ -67,8 +62,15 @@ export default function PublicFormScreen({ route, navigation }: any) {
     try {
       if (mode === 'editor') {
         await callBackend('solicitarCuentaEditor', { ...values, captchaToken });
+      } else if (mode === 'survey') {
+        await postPublicForm('survey', {
+          action: 'submit_anonymous', surveyId: 'satisfaccion-v1', installationId: await getInstallationId(),
+          answers: { usability: Number(values.usability_rating), design: Number(values.design_rating),
+            information: Number(values.information_rating), foundInformation: values.found_information },
+          captchaToken, locale: language,
+        });
       } else {
-        await postPublicForm(mode, { ...values, ...(mode === 'survey' ? { action: 'submit' } : {}), captchaToken });
+        await postPublicForm(mode, { ...values, captchaToken });
       }
       setValues({});
       Alert.alert('Enviado', mode === 'editor' ? 'Tu solicitud quedó en revisión.' : 'Gracias por tu respuesta.');
@@ -76,8 +78,7 @@ export default function PublicFormScreen({ route, navigation }: any) {
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
       const messages: Record<string, string> = {
-        'duplicate-response': 'Ya existe una respuesta para esta identificación.',
-        'invalid-cedula': 'Comprueba el número de identificación.',
+        'duplicate-response': 'Ya respondiste esta encuesta desde este dispositivo.',
         'invalid-survey': 'Revisa los datos y las calificaciones de la encuesta.',
         'captcha-required': 'Completa la verificación e intenta otra vez.',
       };
@@ -89,13 +90,18 @@ export default function PublicFormScreen({ route, navigation }: any) {
   }
 
   function send() {
+    if (mode === 'editor' && (!/^\d{13}$/.test(values.ruc || '') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email || '') || (values.password || '').length < 10 || !values.nombre?.trim() || !values.negocio?.trim())) {
+      setFormError('Completa nombre y negocio, un correo válido, RUC de 13 dígitos y una contraseña de al menos 10 caracteres.');
+      return;
+    }
     if (mode === 'survey' && surveyGroups.some(({ fields }) =>
       fields.some(({ key }) => key !== 'comment' && !values[key]?.trim()))) {
-      setFormError('Completa tus datos y selecciona una opción en cada pregunta.');
+      setFormError('Selecciona una opción en cada pregunta.');
       return;
     }
     setFormError('');
-    if (verificationUrl) setChecking(true);
+    if (useFirebaseEmulators) void submit('emulator-only-pass');
+    else if (verificationUrl) setChecking(true);
     else void submit();
   }
 
@@ -145,7 +151,7 @@ export default function PublicFormScreen({ route, navigation }: any) {
             </Pressable>
             {checking && <WebView source={{ uri: verificationUrl }} originWhitelist={[new URL(siteOrigin).origin]}
               onShouldStartLoadWithRequest={(request) => request.url === verificationUrl ||
-                (!request.isTopFrame && request.url.startsWith('https://challenges.cloudflare.com/'))}
+                (!request.isTopFrame && ['https://challenges.cloudflare.com/', 'https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'].some((origin) => request.url.startsWith(origin)))}
               onError={() => { setChecking(false); Alert.alert('Verificación', 'No se pudo cargar la verificación.'); }}
               onMessage={(event) => {
                 if (event.nativeEvent.url !== verificationUrl) return;

@@ -1,0 +1,381 @@
+{
+  "origin": "https://promoweapp.web.app/",
+  "modules": [
+    {
+      "original": "Actividades-BjsvS8N9.js",
+      "recovered": "src/recovered/Actividades.jsx",
+      "type": "application",
+      "jsxRecovered": 1
+    },
+    {
+      "original": "AdminDashboard-B00NPthM.js",
+      "recovered": "src/recovered/AdminDashboard.jsx",
+      "type": "application",
+      "jsxRecovered": 70
+    },
+    {
+      "original": "AdminEditores-CxJgmMmJ.js",
+      "recovered": "src/recovered/AdminEditores.jsx",
+      "type": "application",
+      "jsxRecovered": 56
+    },
+    {
+      "original": "AdminEncuestas-Dx8eTUPP.js",
+      "recovered": "src/recovered/AdminEncuestas.jsx",
+      "type": "application",
+      "jsxRecovered": 56
+    },
+    {
+      "original": "AdminGaleria-VrfpHsLU.js",
+      "recovered": "src/recovered/AdminGaleria.jsx",
+      "type": "application",
+      "jsxRecovered": 56
+    },
+    {
+      "original": "AdminImageField-AAlluDGh.js",
+      "recovered": "src/recovered/AdminImageField.jsx",
+      "type": "application",
+      "jsxRecovered": 7
+    },
+    {
+      "original": "AdminLayout-BdRul6ts.js",
+      "recovered": "src/recovered/AdminLayout.jsx",
+      "type": "application",
+      "jsxRecovered": 60
+    },
+    {
+      "original": "AdminLayout-rqeOc0ET.css",
+      "recovered": "src/styles/admin.css",
+      "type": "stylesheet"
+    },
+    {
+      "original": "AdminMensajes-w2BCy4H4.js",
+      "recovered": "src/recovered/AdminMensajes.jsx",
+      "type": "application",
+      "jsxRecovered": 31
+    },
+    {
+      "original": "AdminModeracion-BW54D2ay.js",
+      "recovered": "src/recovered/AdminModeracion.jsx",
+      "type": "application",
+      "jsxRecovered": 45
+    },
+    {
+      "original": "AdminPortada-CRVGqgiE.js",
+      "recovered": "src/recovered/AdminPortada.jsx",
+      "type": "application",
+      "jsxRecovered": 84
+    },
+    {
+      "original": "AdminResenas-DhO_xDvI.js",
+      "recovered": "src/recovered/AdminResenas.jsx",
+      "type": "application",
+      "jsxRecovered": 48
+    },
+    {
+      "original": "AdminSectionEditor-BdhYDrDl.js",
+      "recovered": "src/recovered/AdminSectionEditor.jsx",
+      "type": "application",
+      "jsxRecovered": 151
+    },
+    {
+      "original": "AdminSolicitudes-BKDIHLOi.js",
+      "recovered": "src/recovered/AdminSolicitudes.jsx",
+      "type": "application",
+      "jsxRecovered": 32
+    },
+    {
+      "original": "AdminUsuarios-B1ZQwmfG.js",
+      "recovered": "src/recovered/AdminUsuarios.jsx",
+      "type": "application",
+      "jsxRecovered": 63
+    },
+    {
+      "original": "ContentDetail-BeBIY4kd.js",
+      "recovered": "src/recovered/ContentDetail.jsx",
+      "type": "application",
+      "jsxRecovered": 57
+    },
+    {
+      "original": "ContentImage-C9zpAAVG.js",
+      "recovered": "src/recovered/ContentImage.jsx",
+      "type": "application",
+      "jsxRecovered": 4
+    },
+    {
+      "original": "Eventos-BGEm8uIk.js",
+      "recovered": "src/recovered/Eventos.jsx",
+      "type": "application",
+      "jsxRecovered": 1
+    },
+    {
+      "original": "Explorar-C4WqMwMV.js",
+      "recovered": "src/recovered/Explorar.jsx",
+      "type": "application",
+      "jsxRecovered": 47
+    },
+    {
+      "original": "FloraFauna-BnIxWWkc.js",
+      "recovered": "src/recovered/FloraFauna.jsx",
+      "type": "application",
+      "jsxRecovered": 1
+    },
+    {
+      "original": "Galeria-07wJj2XT.js",
+      "recovered": "src/recovered/Galeria.jsx",
+      "type": "application",
+      "jsxRecovered": 17
+    },
+    {
+      "original": "Galeria-Cl_BERV6.js",
+      "recovered": "src/recovered/HomeGallery.jsx",
+      "type": "application",
+      "jsxRecovered": 15
+    },
+    {
+      "original": "GalleryLightbox-BLcG6PQz.js",
+      "recovered": "src/recovered/GalleryLightbox.jsx",
+      "type": "application",
+      "jsxRecovered": 6
+    },
+    {
+      "original": "Gastronomia-BWRL8kWf.js",
+      "recovered": "src/recovered/Gastronomia.jsx",
+      "type": "application",
+      "jsxRecovered": 1
+    },
+    {
+      "original": "Generalidades-DkAzfO6w.js",
+      "recovered": "src/recovered/Generalidades.jsx",
+      "type": "application",
+      "jsxRecovered": 10
+    },
+    {
+      "original": "Home-BG-FZQEo.js",
+      "recovered": "src/recovered/Home.jsx",
+      "type": "application",
+      "jsxRecovered": 78
+    },
+    {
+      "original": "Hospedaje-BD3X_jtq.js",
+      "recovered": "src/recovered/Hospedaje.jsx",
+      "type": "application",
+      "jsxRecovered": 1
+    },
+    {
+      "original": "InformacionTuristica-CUDxaYdw.js",
+      "recovered": "src/recovered/InformacionTuristica.jsx",
+      "type": "application",
+      "jsxRecovered": 33
+    },
+    {
+      "original": "Login-BFgQ84_W.js",
+      "recovered": "src/recovered/Login.jsx",
+      "type": "application",
+      "jsxRecovered": 39
+    },
+    {
+      "original": "MapaGeoreferencial-D4mQvVdm.js",
+      "recovered": "src/recovered/MapaGeoreferencial.jsx",
+      "type": "application",
+      "jsxRecovered": 40
+    },
+    {
+      "original": "RegistroEditor-_cGUzGsE.js",
+      "recovered": "src/recovered/RegistroEditor.jsx",
+      "type": "application",
+      "jsxRecovered": 51
+    },
+    {
+      "original": "Resenas-CmBqFQBZ.js",
+      "recovered": "src/recovered/Resenas.jsx",
+      "type": "application",
+      "jsxRecovered": 64
+    },
+    {
+      "original": "SatisfactionSurvey-B6gutULZ.js",
+      "recovered": "src/recovered/SatisfactionSurvey.jsx",
+      "type": "application",
+      "jsxRecovered": 63
+    },
+    {
+      "original": "TourismGridPage-DGq0lUgk.js",
+      "recovered": "src/recovered/TourismGridPage.jsx",
+      "type": "application",
+      "jsxRecovered": 30
+    },
+    {
+      "original": "Transporte-D6LqRCve.js",
+      "recovered": "src/recovered/Transporte.jsx",
+      "type": "application",
+      "jsxRecovered": 1
+    },
+    {
+      "original": "adminOwnership-CaqiL92t.js",
+      "recovered": "src/recovered/adminOwnership.jsx",
+      "type": "application",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firebase-auth-PEpKsbLY.js",
+      "recovered": "src/vendor/firebase-auth-PEpKsbLY.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firebase-core-BoRsnJ_Y.js",
+      "recovered": "src/vendor/firebase-core-BoRsnJ_Y.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firebase-database-CSUmQW-z.js",
+      "recovered": "src/vendor/firebase-database-CSUmQW-z.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firebase-firestore-OkXnRsx0.js",
+      "recovered": "src/vendor/firebase-firestore-OkXnRsx0.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firebase-functions-CkBZpTK1.js",
+      "recovered": "src/vendor/firebase-functions-CkBZpTK1.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firebase-storage-vt-dqjhI.js",
+      "recovered": "src/vendor/firebase-storage-vt-dqjhI.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firebaseFunctions-CYYrLxmF.js",
+      "recovered": "src/recovered/firebaseFunctions.jsx",
+      "type": "application",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "firestore-B60-0jzg.js",
+      "recovered": "src/recovered/firestore.jsx",
+      "type": "application",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "html2canvas-BswC5BpG.js",
+      "recovered": "src/vendor/html2canvas-BswC5BpG.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "index-CT0jb0MI.js",
+      "recovered": "src/recovered/App.jsx",
+      "type": "application",
+      "jsxRecovered": 195
+    },
+    {
+      "original": "index-CtHSpzeb.css",
+      "recovered": "src/styles/site.css",
+      "type": "stylesheet"
+    },
+    {
+      "original": "index.es-BVI-yroT.js",
+      "recovered": "src/vendor/index.es-BVI-yroT.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "index.esm-C3z7L79Q.js",
+      "recovered": "src/vendor/index.esm-C3z7L79Q.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "index.esm-C5T1HfQU.js",
+      "recovered": "src/vendor/index.esm-C5T1HfQU.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "index.esm-CJC8GbWi.js",
+      "recovered": "src/vendor/index.esm-CJC8GbWi.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "index.esm-CNPPGjUx.js",
+      "recovered": "src/vendor/index.esm-CNPPGjUx.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "index.esm-dz3RZNiy.js",
+      "recovered": "src/vendor/index.esm-dz3RZNiy.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "jspdf.es.min-DGe3XeOn.js",
+      "recovered": "src/vendor/jspdf.es.min-DGe3XeOn.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "leaflet-vh-t_kPv.css",
+      "recovered": "src/styles/leaflet.css",
+      "type": "stylesheet"
+    },
+    {
+      "original": "leaflet-ztFK6bhU.js",
+      "recovered": "src/vendor/leaflet-ztFK6bhU.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "purify.es-DuRL7t6i.js",
+      "recovered": "src/vendor/purify.es-DuRL7t6i.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "react-vendor-Dn9scbJl.js",
+      "recovered": "src/vendor/react-vendor-Dn9scbJl.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "rolldown-runtime-QTnfLwEv.js",
+      "recovered": "src/vendor/rolldown-runtime-QTnfLwEv.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "typeof-B5XbjTb1.js",
+      "recovered": "src/vendor/typeof-B5XbjTb1.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "ui-vendor-C4Gx9-_f.js",
+      "recovered": "src/vendor/ui-vendor-C4Gx9-_f.js",
+      "type": "vendor",
+      "jsxRecovered": 0
+    },
+    {
+      "original": "uploadService-fq_2H5ZS.js",
+      "recovered": "src/recovered/uploadService.jsx",
+      "type": "application",
+      "jsxRecovered": 0
+    }
+  ],
+  "adjustments": [
+    "Imports adaptados a nombres estables de módulos; se conserva el vendor recuperado.",
+    "Se reconstruyen JSX y nombres descriptivos donde la semántica lo permite.",
+    "Se eliminan listas de precarga antiguas; Vite genera las correspondientes al nuevo build.",
+    "CSS exacto recuperado, formateado y vinculado a los módulos que lo necesitan.",
+    "Visitas automáticas desactivadas en loopback; conexiones reales conservadas."
+  ]
+}

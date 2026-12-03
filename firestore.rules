@@ -2,7 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isSignedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.get("auth_time", 0) > request.time.toMillis() / 1000 - 86400;
     }
 
     function isOwner(userId) {
@@ -13,9 +14,10 @@ service cloud.firestore {
       return role in ["administrador", "editor", "visualizador"];
     }
 
-    function hasValidPublicProfile(data) {
+    function hasValidPublicProfile(data, userId) {
       return data.keys().hasOnly([
           "displayName",
+          "uid",
           "role",
           "active",
           "requestStatus",
@@ -25,6 +27,7 @@ service cloud.firestore {
         && data.displayName is string
         && data.displayName.size() > 0
         && data.displayName.size() <= 120
+        && (!("uid" in data) || data.uid == userId)
         && isRoleAllowed(data.role)
         && data.active is bool
         && (!("requestStatus" in data) || data.requestStatus in [
@@ -43,9 +46,10 @@ service cloud.firestore {
       return role == "visualizador";
     }
 
-    function hasValidPrivateProfile(data) {
+    function hasValidPrivateProfile(data, userId) {
       return data.keys().hasOnly([
           "email",
+          "uid",
           "deletedAt",
           "createdAt",
           "updatedAt"
@@ -53,6 +57,7 @@ service cloud.firestore {
         && data.email is string
         && data.email.size() > 3
         && data.email.size() <= 200
+        && (!("uid" in data) || data.uid == userId)
         && (!("deletedAt" in data) || data.deletedAt == null || data.deletedAt is timestamp)
         && (!("createdAt" in data) || data.createdAt is timestamp)
         && (!("updatedAt" in data) || data.updatedAt is timestamp);
@@ -66,16 +71,20 @@ service cloud.firestore {
 
     function isAdmin() {
       return hasActiveProfile()
-        && request.auth.token.role == "administrador";
+        && get(/databases/$(database)/documents/usersPublic/$(request.auth.uid)).data.role == "administrador"
+        && request.auth.token.get("email_verified", false) == true
+        && request.auth.token.get("role", "visualizador") == "administrador";
     }
 
     function canEditContent() {
       return hasActiveProfile()
-        && request.auth.token.role in ["administrador", "editor"];
+        && (isAdmin() || (request.auth.token.get("role", "visualizador") == "editor"
+          && get(/databases/$(database)/documents/usersPublic/$(request.auth.uid)).data.role == "editor"));
     }
 
     function isEditor() {
-      return hasActiveProfile() && request.auth.token.role == "editor";
+      return hasActiveProfile() && request.auth.token.get("role", "visualizador") == "editor"
+        && get(/databases/$(database)/documents/usersPublic/$(request.auth.uid)).data.role == "editor";
     }
 
     function canCreateOwnedContent() {
@@ -139,17 +148,17 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 1. COLECCIONES PRINCIPALES (Núcleo turístico)
-    //    Lectura pública, escritura solo editor/admin.
+    // 1. COLECCIONES PRINCIPALES (NÃºcleo turÃ­stico)
+    //    Lectura pÃºblica, escritura solo editor/admin.
     // =========================================================================
 
-    // Actividades turísticas (RF01, RF13)
+    // Actividades turÃ­sticas (RF01, RF13)
     match /actividades/{docId} {
       allow read: if true;
       allow write: if false;
     }
 
-    // Gastronomía local (RF02, RF13)
+    // GastronomÃ­a local (RF02, RF13)
     match /gastronomia/{docId} {
       allow read: if true;
       allow write: if false;
@@ -161,7 +170,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Eventos del cantón (RF04, RF13)
+    // Eventos del cantÃ³n (RF04, RF13)
     match /eventos/{docId} {
       allow read: if true;
       allow write: if false;
@@ -174,7 +183,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 2. COLECCIONES DE SOPORTE E INTERACCIÓN
+    // 2. COLECCIONES DE SOPORTE E INTERACCIÃ“N
     // =========================================================================
 
     // Transporte / cooperativas (RF07)
@@ -183,37 +192,56 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Galería multimedia (RF09, RF13) – URLs de Storage
+    // GalerÃ­a multimedia (RF09, RF13) â€“ URLs de Storage
     match /galeria/{docId} {
       allow read: if true;
       allow write: if false;
     }
 
-    // Mensajes de contacto (RF11) – Cualquier visitante puede enviar
+    // Mensajes de contacto (RF11) â€“ Cualquier visitante puede enviar
     match /mensajes_contacto/{docId} {
       allow read: if isAdmin();
       allow create: if false;
       allow update, delete: if isAdmin();
     }
 
-    // Encuestas de satisfacción (RF15) – Cualquier visitante puede responder
+    // Encuestas de satisfacciÃ³n (RF15) â€“ Cualquier visitante puede responder
     match /encuestas_satisfaccion/{docId} {
       allow read: if isAdmin();
       allow create: if false;
-      allow update, delete: if isAdmin();
+      allow update, delete: if false;
     }
 
-    // Reseñas turisticas (RF18): visitantes crean, administrador modera.
+    // ReseÃ±as turisticas (RF18): visitantes crean, administrador modera.
     match /resenas_turisticas/{docId} {
       allow get, list: if isAdmin() || resource.data.estado == "aprobada";
       allow create: if false;
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).changedKeys().hasOnly(["estado"])
-        && request.resource.data.estado in ["pendiente", "aprobada", "rechazada"];
-      allow delete: if isAdmin();
+      allow update, delete: if false;
     }
 
     match /resenas_identidad/{docId} {
+      allow read, write: if false;
+    }
+
+    // Server projections and private moderation data. Owners never list another
+    // account's submissions; clients cannot forge receipts or decisions.
+    match /editorSubmissions/{ownerUid}/submissions/{submissionId} {
+      allow read: if isAdmin() || (isOwner(ownerUid) && isEditor());
+      allow write: if false;
+    }
+    match /adminSubmissionIndex/{submissionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /reviewModeration/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /surveyStatistics/{surveyId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /surveyDedup/{dedupId} {
       allow read, write: if false;
     }
 
@@ -235,13 +263,13 @@ service cloud.firestore {
     // 3. COLECCIONES ADMINISTRATIVAS
     // =========================================================================
 
-    // Configuración global del sitio (Mascotas, etc.)
+    // ConfiguraciÃ³n global del sitio (Mascotas, etc.)
     match /settings/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Métricas del sitio (RF09) – Lectura autenticada, escritura solo backend
+    // MÃ©tricas del sitio (RF09) â€“ Lectura autenticada, escritura solo backend
     match /metricas_sitio/{docId} {
       allow read: if isSignedIn();
       allow write: if false;
@@ -253,63 +281,54 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Cooperativas de transporte (colección legacy / CMS)
+    // Cooperativas de transporte (colecciÃ³n legacy / CMS)
     match /cooperativas/{docId} {
       allow read: if true;
       allow write: if false;
     }
 
-    // CMS principal: documento legacy – mantener acceso para migración.
+    // CMS principal: documento legacy â€“ mantener acceso para migraciÃ³n.
     match /siteContent/{docId} {
       allow read: if docId == "main";
       allow write: if false;
     }
 
-    // Perfil público: campos visibles para cliente (incluye perfil propio).
+    // Perfil pÃºblico: campos visibles para cliente (incluye perfil propio).
     match /usersPublic/{userId} {
       allow list: if isAdmin();
 
       allow get: if isAdmin() || isOwner(userId);
 
-      allow create: if hasValidPublicProfile(request.resource.data)
+      allow create: if hasValidPublicProfile(request.resource.data, userId)
         && (
-          isAdmin()
-          || (
             isOwner(userId)
             && !exists(/databases/$(database)/documents/usersPublic/$(userId))
             && request.resource.data.active == true
             && canSelfCreateRole(request.resource.data.role)
-          )
         );
 
-      allow update: if hasValidPublicProfile(request.resource.data)
+      allow update: if hasValidPublicProfile(request.resource.data, userId)
         && (
-          isAdmin()
-          || (
-            isOwner(userId)
+          (isAdmin() || isOwner(userId))
             && request.resource.data.role == resource.data.role
             && request.resource.data.active == resource.data.active
-            && request.resource.data.diff(resource.data).changedKeys().hasOnly([
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               "displayName",
               "updatedAt"
             ])
-          )
         );
 
-      allow delete: if isAdmin();
+      allow delete: if false;
     }
 
-    // Perfil privado: solo administración (correo, marcas de borrado, auditoría).
+    // Perfil privado: solo administraciÃ³n (correo, marcas de borrado, auditorÃ­a).
     match /usersPrivate/{userId} {
       allow list, get: if isAdmin();
 
-      allow create, update: if isAdmin()
-        && hasValidPrivateProfile(request.resource.data);
-
-      allow delete: if isAdmin();
+      allow write: if false;
     }
 
-    // Colección legacy bloqueada explícitamente para evitar fugas durante migración.
+    // ColecciÃ³n legacy bloqueada explÃ­citamente para evitar fugas durante migraciÃ³n.
     match /users/{userId} {
       allow read, write: if false;
     }
@@ -320,7 +339,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Colecciones técnicas del contador; solo acceso por Admin SDK (Cloud Functions).
+    // Colecciones tÃ©cnicas del contador; solo acceso por Admin SDK (Cloud Functions).
     match /analyticsSessions/{docId} {
       allow read, write: if false;
     }
@@ -329,14 +348,15 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Tokens y campañas push contienen identificadores privados. Los clientes
-    // solo interactúan con estas colecciones mediante Cloud Functions.
+    // Tokens y campaÃ±as push contienen identificadores privados. Los clientes
+    // solo interactÃºan con estas colecciones mediante Cloud Functions.
     match /pushTokens/{tokenId} {
       allow read, write: if false;
     }
 
     match /pushCampaigns/{campaignId} {
-      allow read, write: if false;
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // Cierre por defecto: todo lo no declarado arriba se deniega.

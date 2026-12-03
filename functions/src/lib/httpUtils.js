@@ -105,6 +105,15 @@ function parseAllowedOrigins(rawValue) {
   return entries;
 }
 
+function getAllowedOrigins() {
+  const configured = parseAllowedOrigins(process.env.ALLOWED_ORIGINS);
+  if (configured.length) return configured;
+  return [
+    "https://promoweapp.web.app", "https://promoweapp.firebaseapp.com",
+    "http://localhost:5173", "http://localhost", "capacitor://localhost",
+  ];
+}
+
 function isOriginAllowed(origin, allowedOrigins) {
   if (!origin) {
     return true;
@@ -143,10 +152,20 @@ function hashValue(value, secret) {
 }
 
 function normalizeText(value, maxLength) {
-  return String(value || "")
+  return (typeof value === "string" ? value : "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, maxLength);
+}
+
+// Validate the original payload before normalization so objects, arrays and
+// oversized values are rejected rather than silently coerced or truncated.
+function hasValidTextFields(body, fields) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+  return Object.entries(fields).every(([field, maxLength]) => {
+    const value = body[field];
+    return value == null || (typeof value === "string" && value.length <= maxLength);
+  });
 }
 
 function isValidEmail(value) {
@@ -163,8 +182,10 @@ module.exports = {
   getRequestId,
   isJsonRequest,
   parseAllowedOrigins,
+  getAllowedOrigins,
   isOriginAllowed,
   normalizeText,
+  hasValidTextFields,
   isSuspiciousMessage,
   isValidEmail,
   hashValue,

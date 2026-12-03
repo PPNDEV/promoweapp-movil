@@ -2,7 +2,8 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function isSignedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.get("auth_time", 0) > request.time.toMillis() / 1000 - 86400;
     }
 
     function currentUserPublicDoc() {
@@ -14,35 +15,42 @@ service firebase.storage {
     function canEditContent() {
       return isSignedIn()
         && currentUserPublicDoc().data.active == true
-        && (
-          currentUserPublicDoc().data.role == "administrador"
-          || currentUserPublicDoc().data.role == "editor"
-        );
+        && (isAdmin() || (currentUserPublicDoc().data.role == "editor"
+          && request.auth.token.get("role", "visualizador") == "editor"));
     }
 
     function isAdmin() {
       return isSignedIn()
         && currentUserPublicDoc().data.active == true
+        && request.auth.token.get("role", "visualizador") == "administrador"
+        && request.auth.token.get("email_verified", false) == true
         && currentUserPublicDoc().data.role == "administrador";
     }
 
     function isValidContentImage() {
-      return request.resource.size < 8 * 1024 * 1024
+      return request.resource.size < 500 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
     }
 
     match /cms/{ownerUid}/{node}/{contentId}/{variant} {
       allow read: if true;
-      allow create, update: if canEditContent()
+      allow create: if canEditContent()
+        && resource == null
         && (isAdmin() || ownerUid == request.auth.uid)
-        && variant in ["detail", "thumbnail"]
+        && variant in ["detail", "card", "thumbnail", "small", "wide"]
+        && (variant == "detail" || request.resource.size < 150 * 1024)
         && isValidContentImage();
-      allow delete: if canEditContent()
-        && (isAdmin() || ownerUid == request.auth.uid);
+      // Editor objects are immutable. A retry reads the previously uploaded
+      // object at its submission-specific path instead of overwriting it.
+      allow update: if isAdmin()
+        && variant in ["detail", "card", "thumbnail", "small", "wide"]
+        && (variant == "detail" || request.resource.size < 150 * 1024)
+        && isValidContentImage();
+      allow delete: if isAdmin();
     }
 
-    // Los recursos publicados previamente siguen siendo públicos, pero todas
-    // las escrituras nuevas deben usar la ruta canónica anterior.
+    // Los recursos publicados previamente siguen siendo pÃºblicos, pero todas
+    // las escrituras nuevas deben usar la ruta canÃ³nica anterior.
     match /cms/{allPaths=**} {
       allow read: if true;
       allow write: if false;

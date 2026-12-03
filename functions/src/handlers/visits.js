@@ -40,7 +40,7 @@ function createVisitsHandler({
           totalSessions: Number(data?.totalSessions || 0),
         });
       } catch (error) {
-        logger.error("countVisit metrics error", { error });
+        logger.error("countVisit metrics error", { code: "metrics-read-failed" });
         response.status(500).json({ ok: false, error: "internal" });
       }
       return;
@@ -63,7 +63,7 @@ function createVisitsHandler({
 
     const origin = String(request.get("origin") || "");
     if (!isOriginAllowed(origin, allowedOrigins)) {
-      logger.warn("visits origin blocked", { origin, requestId });
+      logger.warn("visits origin blocked", { code: "origin-not-allowed", requestId });
       response.status(403).json({ ok: false, error: "origin-not-allowed" });
       return;
     }
@@ -144,7 +144,7 @@ function createVisitsHandler({
       logger.info("visit recorded", { requestId, routeKey });
       response.status(200).json({ ok: true });
     } catch (error) {
-      logger.error("countVisit error", { error, requestId });
+      logger.error("countVisit error", { code: "visits-write-failed", requestId });
       response.status(500).json({ ok: false, error: "internal" });
     }
   };

@@ -1,0 +1,100 @@
+{
+  "environment": "demo-promoweapp / Firebase local emulators",
+  "region": "us-central1",
+  "web": "http://localhost:5173",
+  "mobileClient": "Expo Web at http://127.0.0.1:8082",
+  "physicalDevice": false,
+  "productionWrites": false,
+  "checkedAt": "2026-12-03T20:38:00.374Z",
+  "checks": [
+    {
+      "name": "invalid web account and wrong password use identical generic error",
+      "passed": true
+    },
+    {
+      "name": "web editor active without verified email can enter and submit",
+      "passed": true
+    },
+    {
+      "name": "web-origin submission approved from Expo admin and owner web history updated",
+      "passed": true,
+      "pendingId": "64740e4ba647a9991d1b0ce3466ad01adbc493bf7899a717c6ba1920dff04b7c",
+      "targetId": "web-df15df5c-0c42-4254-ae03-214dcc91c374"
+    },
+    {
+      "name": "Expo admin approved-state history includes web submission",
+      "passed": true
+    },
+    {
+      "name": "Expo logout restores tourist navigation",
+      "passed": true
+    },
+    {
+      "name": "Expo active editor unverified email follows common backend policy",
+      "passed": true
+    },
+    {
+      "name": "Expo Web text draft survives page reload",
+      "passed": true,
+      "limit": "Web storage adapter; no physical airplane mode or process termination"
+    },
+    {
+      "name": "Expo-origin submission rejected from web, owner Expo history shows same id and reason",
+      "passed": true,
+      "pendingId": "7fe8d1cacd54e720d21305c97e09edca702755e2132e2eda0aed6d8387e2fcfd",
+      "targetId": "test-editor-780d67f3-7d41-43d3-9e2a-7ef5b9f1c968",
+      "reason": "Completa el horario de atención del ejemplo antes de reenviar."
+    },
+    {
+      "name": "Rejected Expo submission corrected, resubmitted with same target, approved from web and visible in approved owner history",
+      "passed": true,
+      "pendingId": "5ab48d86f589e98062050bbd2bf3fbcaa5634b0625352e2e9931f7a84c88e61c",
+      "targetId": "test-editor-780d67f3-7d41-43d3-9e2a-7ef5b9f1c968"
+    },
+    {
+      "name": "Approved web-origin listing edited from canonical web and rejected from Expo admin; public version preserved",
+      "passed": true,
+      "pendingId": "40c16a66f1596e8b36dc47b19e40adb44b6a289e718df114f4967db2e5064f1d",
+      "targetId": "web-df15df5c-0c42-4254-ae03-214dcc91c374",
+      "reason": "Conserva la descripción anterior del ejemplo.",
+      "publicPath": "/gastronomia/cafe-de-ensayo-web-1dmwnqa"
+    },
+    {
+      "name": "Connected web favorite save, open and removal preserve listing identity",
+      "passed": true,
+      "targetId": "web-df15df5c-0c42-4254-ae03-214dcc91c374"
+    },
+    {
+      "name": "Web detail-to-review resolves stable target and prefills Café and island after correction",
+      "passed": true,
+      "evidence": "web-review-context.json"
+    },
+    {
+      "name": "Previously submitted web review persisted once as pending for correct stable listing",
+      "passed": true,
+      "verification": "Read-only local Firestore inspection after UI submit; no later UI moderation claimed",
+      "evidence": "web-review-persistence.json"
+    }
+  ],
+  "pending": [
+    "Native Android/iOS installed UI and physical sensor/offline/push acceptance",
+    "Review UI moderation and public averages in both clients",
+    "Survey form, statistics/CSV and campaign-history visual acceptance in both clients",
+    "Responsive/theme/keyboard/accessibility final pass",
+    "Production version verification and authorized acceptance"
+  ],
+  "observations": [
+    {
+      "name": "Review detail link opens review page but target remains default island",
+      "url": "http://localhost:5173/resenas?contentId=web-df15df5c-0c42-4254-ae03-214dcc91c374&contentType=gastronomia",
+      "status": "corrected and visually verified before browser control interruption",
+      "regression": "79 web tests including 8 focused review-context checks"
+    }
+  ],
+  "additionalWebOrigin": "http://127.0.0.1:5187",
+  "interruption": {
+    "previousBrowserTool": "transport closed",
+    "alternativeWindowsControl": "stopped because current browser URL could not be determined confidently",
+    "furtherUiActions": false
+  }
+}

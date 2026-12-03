@@ -1,0 +1,232 @@
+{
+  "projectId": "demo-promoweapp",
+  "region": "us-central1",
+  "databaseNamespace": "demo-promoweapp-default-rtdb",
+  "environment": "Firebase local emulators",
+  "startedAt": "2026-12-03T19:58:03.536Z",
+  "node": "v22.23.5",
+  "datasetPrefix": "shared-editorial-mx7z8pow",
+  "sourceHashes": {
+    "functions/src/index.js": "08c314aed6c4d2e7d2aeeda7a22add633d56649a08eb2687be344ab5c6e15be1",
+    "functions/src/admin.js": "65addbda2f7a7ee769a5371b6cb31b820615af2fbe494f91aea08b172c6355d5",
+    "functions/src/lib/editorialSubmissions.js": "70ada889a520a0416d417beafec9c6beeeef846f92fe7a67e0ad771eb6d6c622",
+    "functions/src/lib/publicationHistory.js": "b13c6c843e927be3ae7f6eb6e5d91ce33e24b9f3e5557ab208971638607e6ff9",
+    "functions/src/lib/editorialProjection.js": "6b44108da45b856306a824e8dc2eacd02d1f5b8879da403ee6fc8b0561772db4",
+    "functions/src/editorialProjection.js": "9d6bece3d0ccc1b468b7519c634af6407512ceb38c7879ce6744df8cbe09c605",
+    "functions/src/lib/accessProjection.js": "2d261307ad2317c63e8e341870e8ad84b13faf2fab9db17af1784ba6fa60d7ad",
+    "functions/src/lib/adminAuth.js": "af717bc65ed24cf69cf17dac5f82204b3c59ae65537110bb10325a29922d4a14",
+    "functions/src/lib/adminSchema.js": "f5381624e1a69920d1d15557657f735fb880b979e0a0c7442d8b838e60dcfcee",
+    "functions/src/lib/rtdb.js": "e36f1951eb413a888cf1b6f90d49620be74e9555c8afda757783aec48adf17e3",
+    "database.rules.json": "a43774172aad23652d29ff7d264bd9d1b925e3207a53b692e2a39bd257fcbc6b",
+    "firestore.rules": "4f276d998f6a9506fb4da61918cd82e9b315ed58dfdd2bd4f3a8b7bb379cc9be",
+    "storage.rules": "562179469922ae23886c54dea6ad4a24edf621666dc9c1ff5d15062539ae3408"
+  },
+  "scope": "Real Firebase emulators and client-compatible HTTP payloads; SDK listeners for queue/projection, REST role enforcement. No installed Android/iOS UI or production writes.",
+  "thresholds": {
+    "inboxMs": 2000,
+    "publishedMs": 3000
+  },
+  "checks": [
+    {
+      "name": "storage-authorized-photo-and-owner-isolation",
+      "passed": true,
+      "elapsedMs": 111,
+      "successfulUploads": 2,
+      "bytesEach": 68,
+      "foreignOwner": 403,
+      "inactive": 403
+    },
+    {
+      "name": "editor-media-immutable-and-retry-safe",
+      "passed": false,
+      "elapsedMs": 93,
+      "error": "Editor must not replace already uploaded bytes\n\n200 !== 403\n"
+    },
+    {
+      "name": "web-approved-cross-client-contract",
+      "passed": true,
+      "elapsedMs": 6995,
+      "sourceClientContract": "web",
+      "moderatorClientContract": "mobile",
+      "pendingId": "97779feaecdb9c38834a49758bff09f09ff751e5a25db3c65e2285c65ba51f10",
+      "targetId": "shared-editorial-mx7z8pow-web-approved",
+      "withPhoto": true,
+      "webInboxMs": 2324,
+      "mobileInboxMs": 2324,
+      "ownerProjectionMs": 2123,
+      "webPublicationMs": 2101,
+      "mobilePublicationMs": 2101,
+      "inboxTargetMet": false,
+      "publicationTargetMet": true,
+      "estado": "aprobado",
+      "onePendingBeforeDecision": true,
+      "sameReceiptAfterLostResponse": true
+    },
+    {
+      "name": "mobile-rejected-cross-client-contract",
+      "passed": true,
+      "elapsedMs": 7014,
+      "sourceClientContract": "mobile",
+      "moderatorClientContract": "web",
+      "pendingId": "598193707a54ed371b8800bb3b6f0caa38258032f8bb5abe4130673ba1567a3c",
+      "targetId": "shared-editorial-mx7z8pow-mobile-rejected",
+      "withPhoto": false,
+      "webInboxMs": 30,
+      "mobileInboxMs": 30,
+      "ownerProjectionMs": 2163,
+      "inboxTargetMet": true,
+      "publicationTargetMet": true,
+      "estado": "rechazado",
+      "onePendingBeforeDecision": true,
+      "sameReceiptAfterLostResponse": true
+    },
+    {
+      "name": "web-rejected-cross-client-contract",
+      "passed": true,
+      "elapsedMs": 328,
+      "sourceClientContract": "web",
+      "moderatorClientContract": "mobile",
+      "pendingId": "3388801689587c99d4a4a68e7ccd7034c4f92093565868d1b5f099a6b316f8c6",
+      "targetId": "shared-editorial-mx7z8pow-web-rejected",
+      "withPhoto": false,
+      "webInboxMs": 33,
+      "mobileInboxMs": 33,
+      "ownerProjectionMs": 81,
+      "inboxTargetMet": true,
+      "publicationTargetMet": true,
+      "estado": "rechazado",
+      "onePendingBeforeDecision": true,
+      "sameReceiptAfterLostResponse": true
+    },
+    {
+      "name": "mobile-approved-cross-client-contract",
+      "passed": true,
+      "elapsedMs": 300,
+      "sourceClientContract": "mobile",
+      "moderatorClientContract": "web",
+      "pendingId": "90d328bd743db5b14c3307d573602f30361b9ffd08249872767c412a29b5689f",
+      "targetId": "shared-editorial-mx7z8pow-mobile-approved",
+      "withPhoto": true,
+      "webInboxMs": 34,
+      "mobileInboxMs": 34,
+      "ownerProjectionMs": 83,
+      "webPublicationMs": 61,
+      "mobilePublicationMs": 61,
+      "inboxTargetMet": true,
+      "publicationTargetMet": true,
+      "estado": "aprobado",
+      "onePendingBeforeDecision": true,
+      "sameReceiptAfterLostResponse": true
+    },
+    {
+      "name": "concurrent-decisions-and-double-click",
+      "passed": true,
+      "elapsedMs": 2910,
+      "statuses": [
+        400,
+        400,
+        200
+      ],
+      "durableDecision": "rechazado",
+      "publicHistoryEntries": 0,
+      "decisionEvents": 1
+    },
+    {
+      "name": "approved-edit-keeps-public-version-reject-and-resubmit",
+      "passed": true,
+      "elapsedMs": 2972,
+      "targetId": "shared-editorial-mx7z8pow-web-approved",
+      "preservedBeforeDecision": true,
+      "preservedAfterRejection": true,
+      "resubmissionApproved": true,
+      "stablePublicId": true
+    },
+    {
+      "name": "owner-role-and-state-permissions",
+      "passed": true,
+      "elapsedMs": 4754,
+      "anonymous": 401,
+      "viewer": 403,
+      "inactive": 403,
+      "otherOwnerMutation": 403,
+      "otherOwnerReceipt": 404,
+      "editorPublicDeletion": 403,
+      "rejectionHistoryPrivate": true
+    },
+    {
+      "name": "rtdb-and-firestore-rules-with-real-id-tokens",
+      "passed": true,
+      "elapsedMs": 75,
+      "queueVerifiedAdminOnly": true,
+      "canonicalReceiptsClientDenied": true,
+      "firestoreOwnerRead": 200,
+      "otherOwnerAndInactiveDenied": true
+    },
+    {
+      "name": "emulator-observer-latency-targets",
+      "passed": false,
+      "elapsedMs": 0,
+      "error": "At least one local observer exceeded an ERS latency target; see latencyMeasurements"
+    }
+  ],
+  "pendingDeviceAcceptance": [
+    "Installed Android and iOS end-to-end UI",
+    "Physical offline/reconnection and process termination",
+    "Production deployed-version incident confirmation"
+  ],
+  "setupStage": "completed",
+  "latencyMeasurements": [
+    {
+      "sourceClientContract": "web",
+      "webInboxMs": 2324,
+      "mobileInboxMs": 2324,
+      "ownerProjectionMs": 2123,
+      "webPublicationMs": 2101,
+      "mobilePublicationMs": 2101
+    },
+    {
+      "sourceClientContract": "mobile",
+      "webInboxMs": 30,
+      "mobileInboxMs": 30,
+      "ownerProjectionMs": 2163,
+      "webPublicationMs": null,
+      "mobilePublicationMs": null
+    },
+    {
+      "sourceClientContract": "web",
+      "webInboxMs": 33,
+      "mobileInboxMs": 33,
+      "ownerProjectionMs": 81,
+      "webPublicationMs": null,
+      "mobilePublicationMs": null
+    },
+    {
+      "sourceClientContract": "mobile",
+      "webInboxMs": 34,
+      "mobileInboxMs": 34,
+      "ownerProjectionMs": 83,
+      "webPublicationMs": 61,
+      "mobilePublicationMs": 61
+    }
+  ],
+  "sourceHashesAtEnd": {
+    "functions/src/index.js": "08c314aed6c4d2e7d2aeeda7a22add633d56649a08eb2687be344ab5c6e15be1",
+    "functions/src/admin.js": "65addbda2f7a7ee769a5371b6cb31b820615af2fbe494f91aea08b172c6355d5",
+    "functions/src/lib/editorialSubmissions.js": "70ada889a520a0416d417beafec9c6beeeef846f92fe7a67e0ad771eb6d6c622",
+    "functions/src/lib/publicationHistory.js": "b13c6c843e927be3ae7f6eb6e5d91ce33e24b9f3e5557ab208971638607e6ff9",
+    "functions/src/lib/editorialProjection.js": "6b44108da45b856306a824e8dc2eacd02d1f5b8879da403ee6fc8b0561772db4",
+    "functions/src/editorialProjection.js": "9d6bece3d0ccc1b468b7519c634af6407512ceb38c7879ce6744df8cbe09c605",
+    "functions/src/lib/accessProjection.js": "2d261307ad2317c63e8e341870e8ad84b13faf2fab9db17af1784ba6fa60d7ad",
+    "functions/src/lib/adminAuth.js": "af717bc65ed24cf69cf17dac5f82204b3c59ae65537110bb10325a29922d4a14",
+    "functions/src/lib/adminSchema.js": "f5381624e1a69920d1d15557657f735fb880b979e0a0c7442d8b838e60dcfcee",
+    "functions/src/lib/rtdb.js": "e36f1951eb413a888cf1b6f90d49620be74e9555c8afda757783aec48adf17e3",
+    "database.rules.json": "a43774172aad23652d29ff7d264bd9d1b925e3207a53b692e2a39bd257fcbc6b",
+    "firestore.rules": "4f276d998f6a9506fb4da61918cd82e9b315ed58dfdd2bd4f3a8b7bb379cc9be",
+    "storage.rules": "562179469922ae23886c54dea6ad4a24edf621666dc9c1ff5d15062539ae3408"
+  },
+  "sourceChangedDuringRun": false,
+  "completedAt": "2026-12-03T19:58:33.991Z",
+  "passed": 9,
+  "failed": 2,
+  "fixturesRetained": "Only uniquely prefixed fictitious content, receipts and audit events remain for inspection; no shared content was reset."
+}

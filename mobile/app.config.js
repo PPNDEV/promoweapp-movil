@@ -21,6 +21,7 @@ module.exports = ({ config }) => {
       ['expo-camera', { recordAudioAndroid: false }],
       'expo-notifications',
       'expo-secure-store',
+      'expo-sharing',
       ...(mapsKey ? [['react-native-maps', { androidGoogleMapsApiKey: mapsKey }]] : []),
     ],
     extra: {

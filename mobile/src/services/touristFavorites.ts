@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TourismItem } from './tourismContent';
+import { retainFavorites } from './favoritesPolicy';
 
 const FAVORITES_KEY = '@tourist_favorites_v2';
 
@@ -51,16 +52,16 @@ export async function getFavorites(): Promise<FavoriteItem[]> {
 
   try {
     const parsed = JSON.parse(stored) as FavoriteItem[];
-    return Array.isArray(parsed) ? parsed : [];
+    const retained = retainFavorites(Array.isArray(parsed) ? parsed : []);
+    if (JSON.stringify(retained) !== stored) await AsyncStorage.setItem(FAVORITES_KEY, JSON.stringify(retained));
+    return retained;
   } catch {
     return [];
   }
 }
 
 export async function saveFavorites(favorites: FavoriteItem[]) {
-  const unique = new Map<string, FavoriteItem>();
-  favorites.forEach((item) => unique.set(favoriteKey(item), item));
-  await AsyncStorage.setItem(FAVORITES_KEY, JSON.stringify([...unique.values()].slice(0, 80)));
+  await AsyncStorage.setItem(FAVORITES_KEY, JSON.stringify(retainFavorites(favorites)));
 }
 
 export async function isFavorite(item: Pick<TourismItem, 'id' | 'type'>) {

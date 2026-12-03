@@ -15,6 +15,10 @@ import AdminModerationScreen from '../screens/admin/AdminModerationScreen';
 import AdminPushScreen from '../screens/admin/AdminPushScreen';
 import AdminSurveysScreen from '../screens/admin/AdminSurveysScreen';
 import { AccountSettingsScreen } from '../screens/tourist/TouristSettingsScreen';
+import TouristNavigator from './TouristNavigator';
+import NotificationDestinationScreen from '../screens/tourist/NotificationDestinationScreen';
+import PublicFormScreen from '../screens/tourist/PublicFormScreen';
+import PlaceDetailsScreen from '../screens/tourist/PlaceDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -81,6 +85,10 @@ export default function AdminNavigator() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="AdminTabs" component={AdminTabs} />
       <Stack.Screen name="AppSettings" component={AccountSettingsScreen} />
+      <Stack.Screen name="PublicPortal" component={TouristNavigator} />
+      <Stack.Screen name="NotificationDestination" component={NotificationDestinationScreen} />
+      <Stack.Screen name="PublicForm" component={PublicFormScreen} />
+      <Stack.Screen name="PlaceDetailsScreen" component={PlaceDetailsScreen} />
     </Stack.Navigator>
   );
 }

@@ -13,6 +13,7 @@ export default function QRScannerScreen({ navigation }: any) {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [scanned, setScanned] = useState(false);
   const [message, setMessage] = useState('');
+  const [torch, setTorch] = useState(false);
 
   useEffect(() => {
     if (!focused) return;
@@ -32,6 +33,10 @@ export default function QRScannerScreen({ navigation }: any) {
       try {
         const url = new URL(value);
         if (url.origin === new URL(siteOrigin).origin) {
+          if (['/encuesta', '/encuesta-satisfaccion', '/survey'].includes(url.pathname.replace(/\/$/, ''))) {
+            navigation.navigate('PublicForm', { mode: 'survey' });
+            return;
+          }
           const path = url.pathname.split('/').filter(Boolean);
           const type = path.at(-2);
           const slug = path.at(-1);
@@ -75,10 +80,16 @@ export default function QRScannerScreen({ navigation }: any) {
       <CameraView
         style={styles.camera}
         facing="back"
+        enableTorch={torch}
         onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
         barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
       >
         <View style={styles.overlay}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={torch ? 'Apagar flash' : 'Encender flash'}
+            style={[styles.scanAgain, { position: 'absolute', bottom: 104 }]} onPress={() => setTorch((value) => !value)}>
+            <Ionicons name={torch ? 'flash' : 'flash-outline'} size={20} color="#ffffff" />
+            <Text style={styles.scanAgainText}>{torch ? 'Apagar flash' : 'Encender flash'}</Text>
+          </TouchableOpacity>
           <View style={styles.topCard}>
             <Text style={styles.subtitle}>Apunta a la señalética del atractivo o servicio turístico.</Text>
           </View>

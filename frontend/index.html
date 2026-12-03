@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/escudo-vector-02-247x300.png" />
+    <link rel="apple-touch-icon" href="/escudo-santa-rosa-192.png" />
+    <link rel="canonical" href="https://promoweapp.web.app/" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#075985" />
+
+    <!-- Dos orígenes en la ruta crítica: las fotos (Storage) y el contenido del
+         CMS (Realtime Database por REST). Adelantar DNS+TCP+TLS ahorra ~370 ms
+         y ~500 ms respectivamente, medidos con CDP sobre la conexión real.
+
+         El `crossorigin` NO es decorativo: Chrome guarda los sockets en pools
+         distintos según el modo de credenciales. Un preconnect con
+         `crossorigin` solo lo reutiliza una petición CORS anónima.
+           - Las imágenes van en <img> sin atributo crossorigin → no-CORS → el
+             preconnect debe ir SIN crossorigin. Llevarlo hacía que el socket
+             quedara abierto sin que nadie lo usara ("Conexión previa no
+             utilizada" en PageSpeed) y la imagen del LCP renegociaba TLS.
+           - El contenido se pide con fetch() cross-origin → CORS anónimo → ese
+             preconnect SÍ necesita crossorigin. -->
+    <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
+    <link rel="dns-prefetch" href="https://firebasestorage.googleapis.com" />
+    <link rel="preconnect" href="https://promoweapp-default-rtdb.firebaseio.com" crossorigin />
+    <link rel="dns-prefetch" href="https://promoweapp-default-rtdb.firebaseio.com" />
+
+    <!-- Tipografías auto-hospedadas: se precargan las variantes latinas, que son
+         las únicas que necesitan es/en/pt. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/outfit-400-800-latin.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/lato-400-latin.woff2"
+      crossorigin
+    />
+    <!-- La negrita de Lato solo se descubría al parsear el CSS, así que llegaba
+         400 ms tarde y reflowaba la cabecera (el 100 % del CLS restante). -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/lato-700-latin.woff2"
+      crossorigin
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portal turístico oficial Promowebapp." />
+    <meta property="og:title" content="Promowebapp" />
+    <meta property="og:description" content="Consulta información turística publicada de Santa Rosa." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_EC" />
+    <title>Promowebapp</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

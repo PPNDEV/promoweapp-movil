@@ -10,9 +10,11 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { average, collection, count, getAggregateFromServer, limit, onSnapshot, query, where } from 'firebase/firestore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type AppPalette, useAppPalette } from '../../theme';
 import { postPublicForm } from '../../services/backend';
+import { db } from '../../services/firebase';
 import { FavoriteItem } from '../../services/touristFavorites';
 import { useTourismContent } from '../../context/TourismContentContext';
 import { moduleConfigs, TourismItem } from '../../services/tourismContent';
@@ -49,6 +51,9 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
   const [cedula, setCedula] = useState('');
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [reviews, setReviews] = useState<{ id: string; nombre: string; opinion: string; calificacion: number }[]>([]);
+  const [reviewSummary, setReviewSummary] = useState<{ total: number; average: number } | null>(null);
+  const [reviewError, setReviewError] = useState('');
 
   const item = useMemo<TourismItem | undefined>(() => {
     if (type && id) {
@@ -64,6 +69,24 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
     if (!item) return;
     checkFavorite(item).then(setFavorite).catch(() => undefined);
   }, [item]);
+
+  useEffect(() => {
+    if (!item) return;
+    let active = true;
+    const approvedQuery = query(collection(db, 'resenas_turisticas'), where('estado', '==', 'aprobada'), where('objetivoId', '==', item.id));
+    const unsubscribe = onSnapshot(query(approvedQuery, limit(20)), (snapshot) => {
+      setReviewError('');
+      setReviews(snapshot.docs.map((entry) => ({
+        id: entry.id, nombre: String(entry.data().nombre || 'Visitante'),
+        opinion: String(entry.data().opinion || ''), calificacion: Number(entry.data().calificacion) || 0,
+      })));
+      // Aggregate the full approved set, rather than calculating a page average.
+      void getAggregateFromServer(approvedQuery, { total: count(), average: average('calificacion') }).then((result) => {
+        if (active) setReviewSummary({ total: result.data().total, average: result.data().average || 0 });
+      }).catch(() => { if (active) setReviewError('No se pudo actualizar el promedio.'); });
+    }, () => setReviewError('No se pudieron cargar las reseñas aprobadas.'));
+    return () => { active = false; unsubscribe(); };
+  }, [item?.id]);
 
   if (!item) {
     return (
@@ -147,6 +170,15 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
           ))}
         </View>
 
+        <View style={[styles.section, styles.reviewCard]}>
+          <Text style={styles.sectionTitle}>Reseñas aprobadas</Text>
+          <Text style={styles.sectionText}>{reviewSummary ? reviewSummary.total ? `${reviewSummary.average.toFixed(1)} / 5 · ${reviewSummary.total} reseñas aprobadas` : 'Todavía no hay reseñas aprobadas.' : reviewError ? 'Promedio no disponible.' : 'Consultando promedio…'}</Text>
+          {!!reviewError && <Text accessibilityRole="alert" style={styles.sectionText}>{reviewError}</Text>}
+          {reviews.map((review) => <View key={review.id} style={styles.infoPill}>
+            <Text style={styles.infoValue}>{review.nombre} · {review.calificacion} / 5</Text>
+            <Text style={styles.sectionText}>{review.opinion}</Text>
+          </View>)}
+        </View>
         <View style={[styles.section, styles.reviewCard]}>
           <Text style={styles.sectionTitle}>Tu experiencia</Text>
           <Text style={styles.sectionText}>
