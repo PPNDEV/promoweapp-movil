@@ -41,8 +41,13 @@ jobs:
           java-version: '17'
       - name: Prepare Android SDK
         run: |
+          sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -n 1)
+          test -x "$sdkmanager"
           if [[ ! -d "$ANDROID_HOME/ndk/27.1.12297006" ]]; then
-            sdkmanager 'ndk;27.1.12297006'
+            "$sdkmanager" --sdk_root="$ANDROID_HOME" 'ndk;27.1.12297006'
+          fi
+          if [[ ! -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" ]]; then
+            "$sdkmanager" --sdk_root="$ANDROID_HOME" 'build-tools;37.0.0'
           fi
           test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"
       - name: Install and validate Expo app
@@ -55,8 +60,8 @@ jobs:
       - name: Build standalone QA APK
         working-directory: mobile/android
         run: |
-          grep -F 'applicationId "com.promoweapp.visitsantarosa"' app/build.gradle
-          sed -i 's/applicationId "com\.promoweapp\.visitsantarosa"/applicationId "com.promoweapp.visitsantarosa.qa"/' app/build.gradle
+          grep -F "applicationId 'com.promoweapp.visitsantarosa'" app/build.gradle
+          sed -i "s/applicationId 'com\.promoweapp\.visitsantarosa'/applicationId 'com.promoweapp.visitsantarosa.qa'/" app/build.gradle
           sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Promoweapp QA</string>#' app/src/main/res/values/strings.xml
           ./gradlew :app:assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,x86_64 -Pandroid.cmakeVersion=3.31.5
       - name: Check and package APK
