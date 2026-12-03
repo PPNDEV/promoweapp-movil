@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-03T20:50:44.876Z",
+  "endpoint": "http://127.0.0.1:18085",
+  "emulator": "Firebase Hosting local",
+  "digestMatchingFiles": 36,
+  "navigation": [
+    {
+      "route": "/",
+      "status": 200,
+      "title": "Portal de control",
+      "exactlyOneConfiguredPolicy": true,
+      "camera": false
+    },
+    {
+      "route": "/encuesta",
+      "status": 200,
+      "title": "Portal de control",
+      "exactlyOneConfiguredPolicy": true,
+      "camera": false
+    },
+    {
+      "route": "/app",
+      "status": 200,
+      "title": "Promoweapp",
+      "exactlyOneConfiguredPolicy": true,
+      "camera": true
+    },
+    {
+      "route": "/app/",
+      "status": 200,
+      "title": "Promoweapp",
+      "exactlyOneConfiguredPolicy": true,
+      "camera": true
+    },
+    {
+      "route": "/app/detalle",
+      "status": 200,
+      "title": "Promoweapp",
+      "exactlyOneConfiguredPolicy": true,
+      "camera": true
+    }
+  ],
+  "productionWrites": false,
+  "limitation": "HTTP routes and exact asset bytes verified. The local emulator response did not expose custom headers, so header scope was verified against configuration and must be checked in production."
+}

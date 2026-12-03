@@ -4,9 +4,11 @@ module.exports = ({ config }) => {
   const googleServicesFile = process.env.PROMOWEAPP_GOOGLE_SERVICES_FILE;
   const mapsKey = process.env.PROMOWEAPP_ANDROID_MAPS_KEY;
   const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
+  const webBasePath = process.env.PROMOWEAPP_WEB_BASE_PATH;
 
   return withAppBuildGradle({
     ...config,
+    ...(webBasePath ? { experiments: { ...config.experiments, baseUrl: webBasePath } } : {}),
     scheme: 'visitsantarosa',
     android: {
       ...config.android,

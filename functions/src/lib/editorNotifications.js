@@ -4,8 +4,6 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { defineSecret } = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
 
-const mailApiKey = defineSecret("MAIL_API_KEY");
-
 function editorMail(kind, to) {
   const recipients = (Array.isArray(to) ? to : [to]).filter(value => typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
   if (!recipients.length) return null;
@@ -20,10 +18,15 @@ function editorMail(kind, to) {
   };
 }
 
-const deliverEditorNotification = onDocumentCreated({
-  document: "notificationOutbox/{messageId}", region: "us-central1", retry: true,
-  secrets: [mailApiKey], timeoutSeconds: 60,
-}, async event => {
+function createEditorNotificationDelivery() {
+  const mailApiKey = defineSecret("MAIL_API_KEY");
+  return onDocumentCreated({
+    document: "notificationOutbox/{messageId}", region: "us-central1", retry: true,
+    secrets: [mailApiKey], timeoutSeconds: 60,
+  }, event => deliverNotification(event, mailApiKey));
+}
+
+async function deliverNotification(event, mailApiKey) {
   const ref = event.data.ref;
   const isDemo = process.env.FUNCTIONS_EMULATOR === "true" && process.env.GCLOUD_PROJECT === "demo-promoweapp";
   if (isDemo) {
@@ -72,6 +75,6 @@ const deliverEditorNotification = onDocumentCreated({
     logger.warn("editor notification retry", { code: "mail-provider-unavailable", messageId: event.params.messageId });
     throw new Error("mail-provider-unavailable");
   }
-});
+}
 
-module.exports = { editorMail, deliverEditorNotification };
+module.exports = { editorMail, createEditorNotificationDelivery };

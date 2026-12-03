@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { usePreferences } from '../../context/PreferencesContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppPalette } from '../../theme';
+import { siteOrigin, usesPortalWebFlows } from '../../services/backend';
 
 const languages = [
   { code: 'es', label: 'Espanol' },
@@ -218,12 +219,19 @@ export default function TouristSettingsScreen({ navigation, preferencesOnly = fa
             <Text style={[styles.settingTitle, { color: theme.text }]}>{t.alerts}</Text>
             <Text style={[styles.settingText, { color: theme.muted }]}>{t.alertsText}</Text>
           </View>
-          <Switch
-            value={notificationsEnabled}
-            disabled={pushBusy} onValueChange={(enabled) => void updatePush(enabled)}
-            trackColor={{ false: '#cbd5e1', true: '#a5b4fc' }}
-            thumbColor={notificationsEnabled ? '#4f46e5' : '#f8fafc'}
-          />
+          {usesPortalWebFlows ? (
+            <TouchableOpacity accessibilityRole="link" accessibilityLabel={t.alerts}
+              style={styles.iconWrap} onPress={() => openUrl(new URL('/avisos', siteOrigin).href)}>
+              <Ionicons name="open-outline" size={21} color={theme.primary} />
+            </TouchableOpacity>
+          ) : (
+            <Switch
+              value={notificationsEnabled}
+              disabled={pushBusy} onValueChange={(enabled) => void updatePush(enabled)}
+              trackColor={{ false: '#cbd5e1', true: '#a5b4fc' }}
+              thumbColor={notificationsEnabled ? '#4f46e5' : '#f8fafc'}
+            />
+          )}
         </View>
       </View>
 

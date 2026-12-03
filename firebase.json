@@ -2,10 +2,12 @@
   "hosting": {
     "site": "promoweapp",
     "public": "frontend/dist",
+    "predeploy": "node scripts/check-hosting-artifact.mjs",
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "node_modules/**",
+      "**/*.map"
     ],
     "headers": [
       {
@@ -61,10 +63,6 @@
             "value": "max-age=31536000; includeSubDomains; preload"
           },
           {
-            "key": "Content-Security-Policy",
-            "value": "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; script-src 'self' https://www.gstatic.com https://*.googleapis.com https://www.googletagmanager.com https://apis.google.com https://www.google-analytics.com https://ssl.google-analytics.com https://*.firebaseio.com https://*.firebasedatabase.app https://challenges.cloudflare.com https://www.google.com/recaptcha/; script-src-elem 'self' https://www.gstatic.com https://*.googleapis.com https://www.googletagmanager.com https://apis.google.com https://www.google-analytics.com https://ssl.google-analytics.com https://*.firebaseio.com https://*.firebasedatabase.app https://challenges.cloudflare.com https://www.google.com/recaptcha/; style-src 'self'; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebasestorage.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.cloudfunctions.net https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://challenges.cloudflare.com https://www.google.com/recaptcha/; frame-src 'self' https://promoweapp.firebaseapp.com https://accounts.google.com https://apis.google.com https://*.firebaseio.com https://*.firebasedatabase.app https://challenges.cloudflare.com https://www.google.com/recaptcha/; upgrade-insecure-requests"
-          },
-          {
             "key": "X-Content-Type-Options",
             "value": "nosniff"
           },
@@ -75,10 +73,32 @@
           {
             "key": "Referrer-Policy",
             "value": "strict-origin-when-cross-origin"
+          }
+        ]
+      },
+      {
+        "regex": "^/(?:$|[^a].*|a(?:$|[^p].*)|ap(?:$|[^p].*)|app[^/].*)$",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; script-src 'self' https://www.gstatic.com https://*.googleapis.com https://www.googletagmanager.com https://apis.google.com https://www.google-analytics.com https://ssl.google-analytics.com https://*.firebaseio.com https://*.firebasedatabase.app https://challenges.cloudflare.com https://www.google.com/recaptcha/; script-src-elem 'self' https://www.gstatic.com https://*.googleapis.com https://www.googletagmanager.com https://apis.google.com https://www.google-analytics.com https://ssl.google-analytics.com https://*.firebaseio.com https://*.firebasedatabase.app https://challenges.cloudflare.com https://www.google.com/recaptcha/; style-src 'self'; font-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebasestorage.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.cloudfunctions.net https://www.google-analytics.com https://*.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://challenges.cloudflare.com https://www.google.com/recaptcha/; frame-src 'self' https://promoweapp.firebaseapp.com https://accounts.google.com https://apis.google.com https://*.firebaseio.com https://*.firebasedatabase.app https://challenges.cloudflare.com https://www.google.com/recaptcha/; upgrade-insecure-requests"
           },
           {
             "key": "Permissions-Policy",
             "value": "geolocation=(self), microphone=(), camera=()"
+          }
+        ]
+      },
+      {
+        "regex": "^/app(?:/.*)?$",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; script-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.cloudfunctions.net https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.8/; frame-src 'self' https://promoweapp.firebaseapp.com https://*.firebaseio.com https://*.firebasedatabase.app; upgrade-insecure-requests"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "geolocation=(self), microphone=(), camera=(self)"
           }
         ]
       }
@@ -111,6 +131,10 @@
           "serviceId": "submitreview",
           "region": "us-central1"
         }
+      },
+      {
+        "source": "/app{,/**}",
+        "destination": "/app/index.html"
       },
       {
         "source": "**",

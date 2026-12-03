@@ -1,7 +1,11 @@
 import { httpsCallable } from 'firebase/functions';
+import { Platform } from 'react-native';
 import { functions, useFirebaseEmulators, emulatorHost, firebaseProjectId } from './firebase';
 
 export const siteOrigin = process.env.EXPO_PUBLIC_WEB_ORIGIN || 'https://promoweapp.web.app';
+export const usesPortalWebFlows = Platform.OS === 'web' && !useFirebaseEmulators &&
+  typeof window !== 'undefined' && window.location.protocol === 'https:' &&
+  window.location.origin === siteOrigin.replace(/\/+$/, '');
 
 const endpoints = {
   reviews: process.env.EXPO_PUBLIC_REVIEWS_API_URL,

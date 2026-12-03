@@ -1,6 +1,6 @@
 # Revisión de despliegue coordinado
 
-Fecha: 3 de diciembre de 2026. **Estado: propuesta para revisión. No se ha autorizado ni ejecutado el despliegue de estos cambios en producción.**
+Fecha: 3 de diciembre de 2026. Este documento conserva la secuencia de despliegue y reversión. El estado de la publicación autorizada se registra en el [PR #1](https://github.com/PPNDEV/promoweapp-movil/pull/1).
 
 La entrega canónica es el repositorio consolidado con `frontend/`, `functions/`, `mobile/`, `scripts/` y los archivos Firebase de raíz. Su manifiesto final identifica commit, hashes y exportaciones. El backend y la web que originalmente acompañaban al repositorio móvil eran anteriores; se consolidó el frontend actual y el backend Firebase compartido. Las ejecuciones deben partir de esa raíz consolidada y no mezclar carpetas de recuperaciones anteriores.
 
@@ -164,6 +164,10 @@ Repetir las denegaciones con tokens de roles reales del entorno de prueba autori
 ### 6. Publicar clientes compatibles y realizar aceptación
 
 Compilar la web con la configuración real revisada y publicar Hosting solo con autorización de esa build. Comprobar el service worker y las reescrituras `/api/*` efectivas. Construir y distribuir Android/iOS desde `mobile/`, registrando IDs, firma, versión de runtime, configuración y canal.
+
+`npm run build:hosting` compila el portal y exporta Expo Web en `frontend/dist/app`. Antes de ejecutarlo, carga la configuración pública de `frontend/.env.example` y `mobile/.env.example` en el entorno del proceso. El comando comprueba el proyecto `promoweapp`, fija los flags de emulador a `false` y monta Expo en `/app/`. El hook de Hosting comprueba que los dos puntos de entrada y sus scripts existen. En `/app/`, Expo Web abre la encuesta, el contacto, el registro de editores y los avisos en el portal para reutilizar sus formularios y protección antiabuso. El export de Hosting no contiene binarios nativos.
+
+Si todavía falta el proveedor de correo, configura `DISABLE_EDITOR_MAIL=true` en el entorno de Functions y conserva las notificaciones administrativas internas y la cola de activación. Para habilitar la entrega configura `MAIL_API_KEY`, `MAIL_FROM` y, si aplica, los destinatarios administrativos. Retira ese flag y despliega `deliverEditorNotification`. Los eventos de documentos anteriores no vuelven a emitirse automáticamente. Revisa los registros en cola y su ventana de idempotencia antes de reintentar.
 
 Ejecutar las cuatro combinaciones editoriales reales: cada cliente origina, cada panel aprueba y rechaza, con y sin foto, edición de aprobado y reenvío. Capturar IDs, recibos, cola, resultado, versión pública y tiempos. Verificar fuera del flujo editorial las reseñas compartidas, encuestas/estadísticas/exportaciones, solicitudes de cuenta y campañas segmentadas. Mantener separados: carga de bandeja, invocación inicial de Functions, publicación pública y proyección del historial.
 

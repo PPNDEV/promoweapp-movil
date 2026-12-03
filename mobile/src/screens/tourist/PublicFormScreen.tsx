@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
-import { callBackend, postPublicForm, siteOrigin } from '../../services/backend';
+import { callBackend, postPublicForm, siteOrigin, usesPortalWebFlows } from '../../services/backend';
 import { getInstallationId } from '../../services/installation';
 import { useFirebaseEmulators } from '../../services/firebase';
 import { usePreferences } from '../../context/PreferencesContext';
@@ -31,9 +31,38 @@ const surveyGroups: { title: string; fields: Field[]; description?: string }[] =
 ];
 
 const captchaKey = process.env.EXPO_PUBLIC_CAPTCHA_SITE_KEY;
+const portalForms = {
+  editor: { path: '/registro-editor', label: 'Abrir solicitud de cuenta de editor' },
+  contact: { path: '/#contacto', label: 'Abrir formulario de contacto' },
+  survey: { path: '/encuesta', label: 'Abrir encuesta anónima' },
+};
 
 export default function PublicFormScreen({ route, navigation }: any) {
   const mode = route.params?.mode === 'editor' ? 'editor' : route.params?.mode === 'contact' ? 'contact' : 'survey';
+  return usesPortalWebFlows ? <PortalFormLink mode={mode} /> : <NativePublicForm mode={mode} navigation={navigation} />;
+}
+
+function PortalFormLink({ mode }: { mode: keyof typeof portalForms }) {
+  const theme = useAppPalette();
+  const styles = React.useMemo(() => createStyles(theme), [theme]);
+  const [error, setError] = useState('');
+  const { path, label } = portalForms[mode];
+  const openForm = () => {
+    setError('');
+    Linking.openURL(new URL(path, siteOrigin).href).catch(() => setError('No se pudo abrir el formulario. Intenta nuevamente.'));
+  };
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.form}>
+      <Pressable accessibilityRole="link" style={styles.button} onPress={openForm}>
+        <Ionicons name="open-outline" size={18} color="#fff" />
+        <Text style={styles.buttonText}>{label}</Text>
+      </Pressable>
+      {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+    </ScrollView>
+  );
+}
+
+function NativePublicForm({ mode, navigation }: { mode: keyof typeof portalForms; navigation: any }) {
   const { language } = usePreferences();
   const activeCaptchaKey = mode === 'survey' ? process.env.EXPO_PUBLIC_RECAPTCHA_SITE_KEY || captchaKey : captchaKey;
   const verificationUrl = activeCaptchaKey ? new URL(`/mobile-verificacion.html?sitekey=${encodeURIComponent(activeCaptchaKey)}${mode === 'survey' ? '&provider=recaptcha&action=survey_submit' : ''}`, siteOrigin).href : '';

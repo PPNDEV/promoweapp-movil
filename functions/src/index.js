@@ -182,4 +182,6 @@ const editorRequests = require("./handlers/editorRequests");
 exports.solicitarCuentaEditor = editorRequests.solicitarCuentaEditor;
 exports.aprobarSolicitudEditor = editorRequests.aprobarSolicitudEditor;
 exports.rechazarSolicitudEditor = editorRequests.rechazarSolicitudEditor;
-exports.deliverEditorNotification = require("./lib/editorNotifications").deliverEditorNotification;
+if (process.env.DISABLE_EDITOR_MAIL !== "true") {
+  exports.deliverEditorNotification = require("./lib/editorNotifications").createEditorNotificationDelivery();
+}

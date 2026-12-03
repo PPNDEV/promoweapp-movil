@@ -3639,6 +3639,11 @@ function Footer() {
         .replace(/\s+/g, ` `)
         .trim(),
     O = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  React.useEffect(() => {
+    if (window.location.hash === "#contacto") {
+      document.getElementById("contacto")?.scrollIntoView();
+    }
+  }, []);
   return (
     <footer className={`footer`}>
       <div className={`container`}>
@@ -3646,6 +3651,7 @@ function Footer() {
           <Link to="/favoritos">{{ es: "Mis favoritos", en: "My favorites", pt: "Meus favoritos" }[footerLanguage]}</Link>
           <Link to="/encuesta">{{ es: "Encuesta anónima", en: "Anonymous survey", pt: "Pesquisa anônima" }[footerLanguage]}</Link>
           <Link to="/avisos">{{ es: "Avisos", en: "Notifications", pt: "Avisos" }[footerLanguage]}</Link>
+          {!isLocalPreview() && <a href="/app/">{{ es: "App en el navegador", en: "App in your browser", pt: "Aplicativo no navegador" }[footerLanguage]}</a>}
         </nav>
         <div className={`footer-grid`}>
           <div className={`footer-brand`}>
@@ -3729,7 +3735,7 @@ function Footer() {
               )}
             </div>
           )}
-          <div>
+          <div id="contacto">
             <h4>{g(`footer.writeUsTitle`)}</h4>
             {n ? (
               <div className={`footer-success`}>

@@ -45,6 +45,9 @@ async function verifyCaptcha({ token, secret, provider = "turnstile", remoteip, 
     const data = await response.json();
     if (response.ok && data?.success === true) {
       if (normalizedProvider === "recaptchav3") {
+        if (Array.isArray(data["error-codes"]) && data["error-codes"].length > 0) {
+          return { ok: false, error: "verification-failed" };
+        }
         const score = Number(data.score);
         if (!expectedAction || data.action !== expectedAction || !Number.isFinite(score)
           || score < Math.max(0.5, Number(minimumScore) || 0.5)

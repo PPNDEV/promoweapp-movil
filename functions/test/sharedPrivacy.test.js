@@ -36,7 +36,7 @@ test("reCAPTCHA v3 exige score >=0.5, acción y hostname del sitio", async () =>
     expectedAction: "survey_submit", allowedHostnames: ["promoweapp.web.app"],
     fetchFn: async () => ({ ok: true, json: async () => data }) });
   assert.equal((await verify(base)).ok, true);
-  for (const change of [{ score: 0.49 }, { score: null }, { action: "login" }, { hostname: "foreign.test" }, { success: false }]) {
+  for (const change of [{ score: 0.49 }, { score: null }, { action: "login" }, { hostname: "foreign.test" }, { success: false }, { "error-codes": ["over-free-quota"] }]) {
     assert.equal((await verify({ ...base, ...change })).ok, false);
   }
   assert.equal((await verifyCaptcha({ secret: "fixture", provider: "unknown" })).ok, false);
