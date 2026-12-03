@@ -1,6 +1,7 @@
 // Esta configuración pública se recuperó de la web publicada. No es una cuenta
 // de servicio ni contiene credenciales administrativas.
 import localEmulatorConfig from "../../../firebase.emulators.json";
+import publicConfig from "../../../config/promoweapp-public.json";
 export const useFirebaseEmulators = import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true";
 if (useFirebaseEmulators && !isLocalPreview()) {
   throw new Error("El entorno de pruebas Firebase sólo puede abrirse en loopback.");
@@ -19,14 +20,14 @@ function connectOnce(instance, connect) {
 }
 
 export const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyC2UXyhlpb4FyyxQCS8OyqBpN2P2Uw9vUE",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "promoweapp.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "promoweapp",
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://promoweapp-default-rtdb.firebaseio.com",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "promoweapp.firebasestorage.app",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "668360803552",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:668360803552:web:421fd2102b917442d77c85",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-5JS9X2EY7S",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || publicConfig.firebase.apiKey,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || publicConfig.firebase.authDomain,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || publicConfig.firebase.projectId,
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || publicConfig.firebase.databaseURL,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || publicConfig.firebase.storageBucket,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || publicConfig.firebase.messagingSenderId,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || publicConfig.firebase.appId,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || publicConfig.firebase.measurementId,
 };
 if (useFirebaseEmulators) {
   Object.assign(firebaseConfig, {

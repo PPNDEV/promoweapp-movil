@@ -15,6 +15,15 @@
         { "fieldPath": "estado", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "resenas_turisticas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "objetivoId", "order": "ASCENDING" },
+        { "fieldPath": "calificacion", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

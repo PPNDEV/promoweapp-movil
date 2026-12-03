@@ -6,6 +6,7 @@ import { WebView } from 'react-native-webview';
 import { callBackend, postPublicForm, siteOrigin, usesPortalWebFlows } from '../../services/backend';
 import { getInstallationId } from '../../services/installation';
 import { useFirebaseEmulators } from '../../services/firebase';
+import { publicCaptcha } from '../../services/productionConfig';
 import { usePreferences } from '../../context/PreferencesContext';
 import { type AppPalette, useAppPalette } from '../../theme';
 
@@ -14,7 +15,7 @@ type Field = { key: string; label: string; secure?: boolean; numeric?: boolean; 
 const contact: Field[] = [{ key: 'nombre', label: 'Nombre' }, { key: 'correo', label: 'Correo' }, { key: 'mensaje', label: 'Mensaje', multiline: true }];
 const editor: Field[] = [
   { key: 'nombre', label: 'Nombre' }, { key: 'email', label: 'Correo' },
-  { key: 'password', label: 'Contraseña (10 caracteres o más)', secure: true },
+  { key: 'password', label: 'Contraseña de 12 a 128 caracteres', secure: true },
   { key: 'ruc', label: 'RUC de 13 dígitos', numeric: true }, { key: 'negocio', label: 'Negocio' },
   { key: 'isla', label: 'Isla o zona' }, { key: 'telefono', label: 'Teléfono' },
 ];
@@ -30,7 +31,8 @@ const surveyGroups: { title: string; fields: Field[]; description?: string }[] =
   ] },
 ];
 
-const captchaKey = process.env.EXPO_PUBLIC_CAPTCHA_SITE_KEY;
+const turnstileKey = process.env.EXPO_PUBLIC_CAPTCHA_SITE_KEY || publicCaptcha.turnstileSiteKey;
+const recaptchaKey = process.env.EXPO_PUBLIC_RECAPTCHA_SITE_KEY || publicCaptcha.recaptchaSiteKey;
 const portalForms = {
   editor: { path: '/registro-editor', label: 'Abrir solicitud de cuenta de editor' },
   contact: { path: '/#contacto', label: 'Abrir formulario de contacto' },
@@ -64,8 +66,14 @@ function PortalFormLink({ mode }: { mode: keyof typeof portalForms }) {
 
 function NativePublicForm({ mode, navigation }: { mode: keyof typeof portalForms; navigation: any }) {
   const { language } = usePreferences();
-  const activeCaptchaKey = mode === 'survey' ? process.env.EXPO_PUBLIC_RECAPTCHA_SITE_KEY || captchaKey : captchaKey;
-  const verificationUrl = activeCaptchaKey ? new URL(`/mobile-verificacion.html?sitekey=${encodeURIComponent(activeCaptchaKey)}${mode === 'survey' ? '&provider=recaptcha&action=survey_submit' : ''}`, siteOrigin).href : '';
+  const isSurvey = mode === 'survey';
+  const activeCaptchaKey = isSurvey ? recaptchaKey : turnstileKey;
+  const tokenLimit = isSurvey ? 4096 : 2000;
+  const verificationUrl = /^[A-Za-z0-9_-]{20,200}$/.test(activeCaptchaKey)
+    ? new URL(`/mobile-verificacion.html?sitekey=${activeCaptchaKey}${isSurvey ? '&provider=recaptcha&action=survey_submit' : ''}`, siteOrigin).href : '';
+  const allowedProviderFrames = isSurvey
+    ? ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/']
+    : ['https://challenges.cloudflare.com/'];
   const theme = useAppPalette();
   const styles = React.useMemo(() => createStyles(theme), [theme]);
   const { bottom } = useSafeAreaInsets();
@@ -83,7 +91,7 @@ function NativePublicForm({ mode, navigation }: { mode: keyof typeof portalForms
     setFormError('');
   };
 
-  async function submit(captchaToken = '') {
+  async function submit(captchaToken: string) {
     if (sending.current) return;
     sending.current = true;
     setChecking(false);
@@ -109,7 +117,9 @@ function NativePublicForm({ mode, navigation }: { mode: keyof typeof portalForms
       const messages: Record<string, string> = {
         'duplicate-response': 'Ya respondiste esta encuesta desde este dispositivo.',
         'invalid-survey': 'Revisa los datos y las calificaciones de la encuesta.',
+        'invalid-anonymous-survey': 'Revisa los datos y las calificaciones de la encuesta.',
         'captcha-required': 'Completa la verificación e intenta otra vez.',
+        'captcha-failed': 'La verificación no se completó. Intenta de nuevo.',
       };
       setFormError(messages[code] || 'No se pudo enviar. Intenta nuevamente.');
     } finally {
@@ -119,8 +129,9 @@ function NativePublicForm({ mode, navigation }: { mode: keyof typeof portalForms
   }
 
   function send() {
-    if (mode === 'editor' && (!/^\d{13}$/.test(values.ruc || '') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email || '') || (values.password || '').length < 10 || !values.nombre?.trim() || !values.negocio?.trim())) {
-      setFormError('Completa nombre y negocio, un correo válido, RUC de 13 dígitos y una contraseña de al menos 10 caracteres.');
+    const passwordLength = values.password?.length ?? 0;
+    if (mode === 'editor' && (!/^\d{13}$/.test(values.ruc || '') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() || '') || passwordLength < 12 || passwordLength > 128 || !values.nombre?.trim() || !values.negocio?.trim())) {
+      setFormError('Completa nombre y negocio, un correo válido, RUC de 13 dígitos y una contraseña de 12 a 128 caracteres.');
       return;
     }
     if (mode === 'survey' && surveyGroups.some(({ fields }) =>
@@ -131,7 +142,7 @@ function NativePublicForm({ mode, navigation }: { mode: keyof typeof portalForms
     setFormError('');
     if (useFirebaseEmulators) void submit('emulator-only-pass');
     else if (verificationUrl) setChecking(true);
-    else void submit();
+    else setFormError('La verificación para este formulario no está disponible. Intenta más tarde.');
   }
 
   return (
@@ -178,17 +189,18 @@ function NativePublicForm({ mode, navigation }: { mode: keyof typeof portalForms
             <Pressable accessibilityRole="button" style={styles.button} onPress={() => setChecking(false)}>
               <Text style={styles.buttonText}>Cancelar verificación</Text>
             </Pressable>
-            {checking && <WebView source={{ uri: verificationUrl }} originWhitelist={[new URL(siteOrigin).origin]}
+            {checking && <WebView source={{ uri: verificationUrl }}
+              originWhitelist={[new URL(siteOrigin).origin, ...allowedProviderFrames.map((url) => new URL(url).origin)]}
               onShouldStartLoadWithRequest={(request) => request.url === verificationUrl ||
-                (!request.isTopFrame && ['https://challenges.cloudflare.com/', 'https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'].some((origin) => request.url.startsWith(origin)))}
+                (!request.isTopFrame && allowedProviderFrames.some((prefix) => request.url.startsWith(prefix)))}
               onError={() => { setChecking(false); Alert.alert('Verificación', 'No se pudo cargar la verificación.'); }}
               onMessage={(event) => {
                 if (event.nativeEvent.url !== verificationUrl) return;
                 let message;
                 try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
-                if (message.type === 'success' && typeof message.token === 'string' && message.token.length <= 2000) {
+                if (message.type === 'success' && typeof message.token === 'string' && message.token.trim() && message.token.length <= tokenLimit) {
                   void submit(message.token);
-                } else if (message.type === 'error') {
+                } else if (message.type === 'error' || message.type === 'success') {
                   setChecking(false);
                   Alert.alert('Verificación', 'No se pudo completar. Intenta nuevamente.');
                 }

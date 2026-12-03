@@ -5,23 +5,27 @@ import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 import { Platform } from "react-native";
 import { securePersistence } from "./securePersistence";
+import { publicFirebase } from "./productionConfig";
 
 export const useFirebaseEmulators = process.env.EXPO_PUBLIC_USE_FIREBASE_EMULATORS === 'true';
 export const emulatorHost = process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST || (Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1');
-export const firebaseProjectId = useFirebaseEmulators ? 'demo-promoweapp' : process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID;
+export const firebaseProjectId = useFirebaseEmulators
+  ? 'demo-promoweapp'
+  : process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || publicFirebase.projectId;
+const defaults = firebaseProjectId === publicFirebase.projectId ? publicFirebase : undefined;
 const firebaseConfig = useFirebaseEmulators ? {
   apiKey: 'demo-promoweapp-api-key', projectId: firebaseProjectId,
   authDomain: 'demo-promoweapp.firebaseapp.com', databaseURL: 'https://demo-promoweapp-default-rtdb.firebaseio.com',
   storageBucket: 'demo-promoweapp.appspot.com', appId: '1:123456789:web:demo-promoweapp',
 } : {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  databaseURL: process.env.EXPO_PUBLIC_FIREBASE_DATABASE_URL,
-  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
-  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID,
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || defaults?.apiKey,
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || defaults?.authDomain,
+  projectId: firebaseProjectId,
+  databaseURL: process.env.EXPO_PUBLIC_FIREBASE_DATABASE_URL || defaults?.databaseURL,
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || defaults?.storageBucket,
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || defaults?.messagingSenderId,
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || defaults?.appId,
+  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || defaults?.measurementId,
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();

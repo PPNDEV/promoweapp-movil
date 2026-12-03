@@ -7,9 +7,12 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const frontend = path.join(root, "frontend");
 const mobile = path.join(root, "mobile");
 const require = createRequire(import.meta.url);
+const publicConfig = require("../config/promoweapp-public.json");
 
-if (process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID !== "promoweapp") {
-  throw new Error("Carga la configuración pública de Firebase de Promoweapp antes de compilar Hosting.");
+for (const project of [process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID, process.env.VITE_FIREBASE_PROJECT_ID]) {
+  if (project && project !== publicConfig.firebase.projectId) {
+    throw new Error("El artefacto de Hosting debe apuntar al proyecto Firebase de Promoweapp.");
+  }
 }
 
 function run(entry, args, cwd, env) {
@@ -18,7 +21,13 @@ function run(entry, args, cwd, env) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-const env = { ...process.env, NODE_ENV: "production", VITE_USE_FIREBASE_EMULATORS: "false" };
+const env = {
+  VITE_RECAPTCHA_SITE_KEY: publicConfig.captcha.recaptchaSiteKey,
+  VITE_WEB_PUSH_PUBLIC_KEY: publicConfig.webPushPublicKey,
+  ...process.env,
+  NODE_ENV: "production",
+  VITE_USE_FIREBASE_EMULATORS: "false",
+};
 run(path.join(frontend, "node_modules/vite/bin/vite.js"), ["build"], frontend, env);
 run(require.resolve("expo/bin/cli", { paths: [mobile] }),
   ["export", "--platform", "web", "--output-dir", path.join(frontend, "dist/app")], mobile,
