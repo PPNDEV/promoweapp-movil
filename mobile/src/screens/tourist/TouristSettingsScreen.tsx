@@ -261,7 +261,7 @@ export default function TouristSettingsScreen({ navigation, preferencesOnly = fa
 
         <View style={[styles.footerBlock, { backgroundColor: theme.footer, borderColor: theme.border }]}>
           <View style={styles.brandRow}>
-            <Image source={require('../../../assets/icon.png')} style={styles.brandLogo} />
+            <Image source={require('../../../assets/promoweapp-crest.png')} style={styles.brandLogo} resizeMode="contain" accessible={false} />
             <View>
               <Text style={styles.brandTitle}>{t.institutionTitle}</Text>
               <Text style={styles.brandSubtitle}>{t.institutionSubtitle}</Text>
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   businessButtonText: { color: '#ffffff', fontWeight: '900' },
   footerBlock: { marginTop: 4, borderRadius: 22, borderWidth: 1, padding: 18 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  brandLogo: { width: 52, height: 52, borderRadius: 12 },
+  brandLogo: { width: 44, height: 52, flexShrink: 0 },
   brandTitle: { color: '#ffffff', fontSize: 20, fontWeight: '900' },
   brandSubtitle: { color: '#f59e0b', fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   brandDescription: { color: '#cbd5e1', lineHeight: 22, marginTop: 14 },
