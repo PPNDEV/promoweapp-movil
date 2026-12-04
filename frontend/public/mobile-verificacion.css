@@ -1,0 +1,9 @@
+@font-face{font-family:Outfit;src:url('/fonts/outfit-400-800-latin.woff2') format('woff2');font-weight:400 800;font-display:swap}
+:root{font-family:Outfit,system-ui,sans-serif;color:#123c4b;background:#f5f0e6;color-scheme:light;accent-color:#b77b10}
+*{box-sizing:border-box}body{min-height:100svh;margin:0;display:grid;place-items:center;padding:24px}
+main{width:min(100%,440px);padding:32px;background:#fffaf2;border:1px solid #d8ceba;border-radius:14px;text-align:center}
+img{object-fit:contain}h1{font-size:1.65rem;line-height:1.15;margin:24px 0 12px;letter-spacing:-.025em}
+p{line-height:1.6;color:#3f5960;margin:12px 0}#captcha{display:flex;justify-content:center;margin-top:24px}#status{min-height:3em;font-size:.95rem}
+button{font:inherit;font-weight:650;border:0;border-radius:10px;padding:12px 20px;background:#e8a927;color:#12333e;cursor:pointer}
+button:hover{background:#d99b1b}button:disabled{opacity:.65;cursor:wait}button:focus-visible{outline:3px solid #087b8c;outline-offset:4px}::selection{background:#edbc58;color:#12333e}
+@media(max-width:360px){body{padding:12px}main{padding:24px 12px}h1{font-size:1.4rem}}

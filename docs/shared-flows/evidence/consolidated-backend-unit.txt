@@ -1,0 +1,460 @@
+TAP version 13
+# Subtest: normaliza un listing y conserva traducciones permitidas
+ok 1 - normaliza un listing y conserva traducciones permitidas
+  ---
+  duration_ms: 1.8361
+  type: 'test'
+  ...
+# Subtest: preserva datos turísticos de la ERS móvil y sus traducciones sin descartar campos del editor
+ok 2 - preserva datos turísticos de la ERS móvil y sus traducciones sin descartar campos del editor
+  ---
+  duration_ms: 0.4043
+  type: 'test'
+  ...
+# Subtest: rechaza coordenadas fuera de rango e imágenes externas
+ok 3 - rechaza coordenadas fuera de rango e imágenes externas
+  ---
+  duration_ms: 0.7513
+  type: 'test'
+  ...
+# Subtest: identifica URLs válidas de Firebase Storage
+ok 4 - identifica URLs válidas de Firebase Storage
+  ---
+  duration_ms: 0.2283
+  type: 'test'
+  ...
+# Subtest: hospedaje conserva precio cero y enlace de Google Maps opcionales
+ok 5 - hospedaje conserva precio cero y enlace de Google Maps opcionales
+  ---
+  duration_ms: 2.1825
+  type: 'test'
+  ...
+# Subtest: solo acepta Storage HTTP local en emulador explícito de proyecto demo y bucket correspondiente
+ok 6 - solo acepta Storage HTTP local en emulador explícito de proyecto demo y bucket correspondiente
+  ---
+  duration_ms: 0.5838
+  type: 'test'
+  ...
+# Subtest: Storage local usa exclusivamente el puerto del emulador configurado
+ok 7 - Storage local usa exclusivamente el puerto del emulador configurado
+  ---
+  duration_ms: 0.4493
+  type: 'test'
+  ...
+# Subtest: compatibilidad móvil: una creación sin expectedRevision recibe un recibo durable verificable
+ok 8 - compatibilidad móvil: una creación sin expectedRevision recibe un recibo durable verificable
+  ---
+  duration_ms: 19.8472
+  type: 'test'
+  ...
+# Subtest: reintentos concurrentes y respuesta perdida producen una propuesta, un destino y un evento
+ok 9 - reintentos concurrentes y respuesta perdida producen una propuesta, un destino y un evento
+  ---
+  duration_ms: 1.2513
+  type: 'test'
+  ...
+# Subtest: el mismo identificador no acepta datos o destino diferentes
+ok 10 - el mismo identificador no acepta datos o destino diferentes
+  ---
+  duration_ms: 2.594
+  type: 'test'
+  ...
+# Subtest: una edición exige revisión propia y deja publicada la versión anterior hasta aprobar
+ok 11 - una edición exige revisión propia y deja publicada la versión anterior hasta aprobar
+  ---
+  duration_ms: 2.623
+  type: 'test'
+  ...
+# Subtest: aprobación atómica, reintento y decisión opuesta: no hay doble publicación ni historia duplicada
+ok 12 - aprobación atómica, reintento y decisión opuesta: no hay doble publicación ni historia duplicada
+  ---
+  duration_ms: 6.3511
+  type: 'test'
+  ...
+# Subtest: decisiones concurrentes contrarias: una sola gana y un rechazo nunca deja contenido publicado
+ok 13 - decisiones concurrentes contrarias: una sola gana y un rechazo nunca deja contenido publicado
+  ---
+  duration_ms: 0.7054
+  type: 'test'
+  ...
+# Subtest: una interrupción antes del commit conserva cola y versión pública y permite recuperación
+ok 14 - una interrupción antes del commit conserva cola y versión pública y permite recuperación
+  ---
+  duration_ms: 2.6075
+  type: 'test'
+  ...
+# Subtest: ediciones y decisiones vuelven a comparar la base dentro de la transacción
+ok 15 - ediciones y decisiones vuelven a comparar la base dentro de la transacción
+  ---
+  duration_ms: 1.2367
+  type: 'test'
+  ...
+# Subtest: aprobar una edición conserva la imagen previa en historial y mantiene el ID público
+ok 16 - aprobar una edición conserva la imagen previa en historial y mantiene el ID público
+  ---
+  duration_ms: 2.3945
+  type: 'test'
+  ...
+# Subtest: rechazar exige un motivo y la recuperación de un lock antiguo no crea decisiones partidas
+ok 17 - rechazar exige un motivo y la recuperación de un lock antiguo no crea decisiones partidas
+  ---
+  duration_ms: 1.9066
+  type: 'test'
+  ...
+# Subtest: historial heredado se adopta por dueño sin eliminar pendientes ni aceptar ediciones sin base
+ok 18 - historial heredado se adopta por dueño sin eliminar pendientes ni aceptar ediciones sin base
+  ---
+  duration_ms: 0.9295
+  type: 'test'
+  ...
+# Subtest: una proyección demorada nunca reemplaza una decisión por el estado pendiente anterior
+ok 19 - una proyección demorada nunca reemplaza una decisión por el estado pendiente anterior
+  ---
+  duration_ms: 2.7617
+  type: 'test'
+  ...
+# Subtest: la proyección repara el índice administrativo ausente aunque el documento de dueño ya sea idéntico
+ok 20 - la proyección repara el índice administrativo ausente aunque el documento de dueño ya sea idéntico
+  ---
+  duration_ms: 1.8325
+  type: 'test'
+  ...
+# Subtest: el dry-run detecta datos legacy sin inventar contenido
+ok 21 - el dry-run detecta datos legacy sin inventar contenido
+  ---
+  duration_ms: 2.8909
+  type: 'test'
+  ...
+# Subtest: los IDs propuestos son estables para la misma ruta
+ok 22 - los IDs propuestos son estables para la misma ruta
+  ---
+  duration_ms: 0.3376
+  type: 'test'
+  ...
+# Subtest: ignora contenedores editoriales, valores y traducciones
+ok 23 - ignora contenedores editoriales, valores y traducciones
+  ---
+  duration_ms: 1.5091
+  type: 'test'
+  ...
+# Subtest: incluye publicaciones individuales bajo content/listings
+ok 24 - incluye publicaciones individuales bajo content/listings
+  ---
+  duration_ms: 0.3967
+  type: 'test'
+  ...
+# Subtest: la migración de privacidad solo elimina campos heredados permitidos
+ok 25 - la migración de privacidad solo elimina campos heredados permitidos
+  ---
+  duration_ms: 0.4053
+  type: 'test'
+  ...
+# Subtest: genera una escritura Firestore que elimina solo cedula
+ok 26 - genera una escritura Firestore que elimina solo cedula
+  ---
+  duration_ms: 0.2422
+  type: 'test'
+  ...
+# Subtest: guardar la sección hospedajes valida precio y Maps dentro de la revisión protegida
+ok 27 - guardar la sección hospedajes valida precio y Maps dentro de la revisión protegida
+  ---
+  duration_ms: 3977.1501
+  type: 'test'
+  ...
+# Subtest: revisión canónica contempla orden, mapas RTDB, null y contenido legacy
+ok 28 - revisión canónica contempla orden, mapas RTDB, null y contenido legacy
+  ---
+  duration_ms: 0.2954
+  type: 'test'
+  ...
+# Subtest: validación exige revisión explícita y destino acotado a contenido
+ok 29 - validación exige revisión explícita y destino acotado a contenido
+  ---
+  duration_ms: 0.5722
+  type: 'test'
+  ...
+# Subtest: vaciar una sección conserva la eliminación real de RTDB en el historial
+ok 30 - vaciar una sección conserva la eliminación real de RTDB en el historial
+  ---
+  duration_ms: 1.3796
+  type: 'test'
+  ...
+# Subtest: snapshots omiten contenedores vacíos sin añadir cambios fantasma a la publicación
+ok 31 - snapshots omiten contenedores vacíos sin añadir cambios fantasma a la publicación
+  ---
+  duration_ms: 1.3469
+  type: 'test'
+  ...
+# Subtest: snapshots reproducen arrays y mapas dispersos como RTDB y normalizan versiones antiguas
+ok 32 - snapshots reproducen arrays y mapas dispersos como RTDB y normalizan versiones antiguas
+  ---
+  duration_ms: 0.6386
+  type: 'test'
+  ...
+# Subtest: dos escrituras simultáneas: solo una gana y la otra no agrega historia ni pisa datos
+ok 33 - dos escrituras simultáneas: solo una gana y la otra no agrega historia ni pisa datos
+  ---
+  duration_ms: 1.4459
+  type: 'test'
+  ...
+# Subtest: la transacción vuelve a validar un destino modificado por una sección padre
+ok 34 - la transacción vuelve a validar un destino modificado por una sección padre
+  ---
+  duration_ms: 1.1184
+  type: 'test'
+  ...
+# Subtest: tamaño y conservación de historial están acotados por destino, total y bytes
+ok 35 - tamaño y conservación de historial están acotados por destino, total y bytes
+  ---
+  duration_ms: 84.4348
+  type: 'test'
+  ...
+# Subtest: secciones crean historial, muestran antes/después y restauran con CAS como nueva versión
+ok 36 - secciones crean historial, muestran antes/después y restauran con CAS como nueva versión
+  ---
+  duration_ms: 9.1229
+  type: 'test'
+  ...
+# Subtest: las claves de prototipo no ingresan a una sección publicada ni a su historial
+ok 37 - las claves de prototipo no ingresan a una sección publicada ni a su historial
+  ---
+  duration_ms: 3.472
+  type: 'test'
+  ...
+# Subtest: editar/reordenar una sección conserva imágenes externas legacy sólo en la misma identidad y campo
+ok 38 - editar/reordenar una sección conserva imágenes externas legacy sólo en la misma identidad y campo
+  ---
+  duration_ms: 7.586
+  type: 'test'
+  ...
+# Subtest: una URL legacy sin ID sólo permanece si la fila completa conserva su posición y valor
+ok 39 - una URL legacy sin ID sólo permanece si la fila completa conserva su posición y valor
+  ---
+  duration_ms: 4.5557
+  type: 'test'
+  ...
+# Subtest: creación y eliminación conservan ambas imágenes y restauración recupera eliminados
+ok 40 - creación y eliminación conservan ambas imágenes y restauración recupera eliminados
+  ---
+  duration_ms: 6.5973
+  type: 'test'
+  ...
+# Subtest: editores no consultan historia ni secciones y la aprobación rechaza una base antigua
+ok 41 - editores no consultan historia ni secciones y la aprobación rechaza una base antigua
+  ---
+  duration_ms: 7.3544
+  type: 'test'
+  ...
+# Subtest: aprobar publica con historia y elimina el pendiente en la misma transacción
+ok 42 - aprobar publica con historia y elimina el pendiente en la misma transacción
+  ---
+  duration_ms: 4.6455
+  type: 'test'
+  ...
+# Subtest: recibo consultable y listado filtrado/paginado aíslan los envíos de cada editor
+ok 43 - recibo consultable y listado filtrado/paginado aíslan los envíos de cada editor
+  ---
+  duration_ms: 18.3284
+  type: 'test'
+  ...
+# Subtest: la razón de rechazo y la auditoría son privadas y atómicas
+ok 44 - la razón de rechazo y la auditoría son privadas y atómicas
+  ---
+  duration_ms: 4.0598
+  type: 'test'
+  ...
+# Subtest: doble clic no duplica auditoría y las decisiones contrarias requieren refrescar
+ok 45 - doble clic no duplica auditoría y las decisiones contrarias requieren refrescar
+  ---
+  duration_ms: 0.6893
+  type: 'test'
+  ...
+# Subtest: valida una cédula ecuatoriana y rechaza formatos inválidos
+ok 46 - valida una cédula ecuatoriana y rechaza formatos inválidos
+  ---
+  duration_ms: 1.3248
+  type: 'test'
+  ...
+# Subtest: una cuenta administrativa no verificada o deshabilitada no permite demover al último administrador viable
+ok 47 - una cuenta administrativa no verificada o deshabilitada no permite demover al último administrador viable
+  ---
+  duration_ms: 3299.6199
+  type: 'test'
+  ...
+# Subtest: otro administrador activo y verificado permite democión aunque su claim aún requiera bootstrap
+ok 48 - otro administrador activo y verificado permite democión aunque su claim aún requiera bootstrap
+  ---
+  duration_ms: 2.6523
+  type: 'test'
+  ...
+# Subtest: adminListUsers devuelve verificación real por fila para distinguir cuentas pendientes
+ok 49 - adminListUsers devuelve verificación real por fila para distinguir cuentas pendientes
+  ---
+  duration_ms: 16.0407
+  type: 'test'
+  ...
+# Subtest: bootstrap del administrador no verificado permite recuperación y retira claim privilegiado
+ok 50 - bootstrap del administrador no verificado permite recuperación y retira claim privilegiado
+  ---
+  duration_ms: 3.7473
+  type: 'test'
+  ...
+# Subtest: bootstrap restablece claim administrativo solo después de verificación real
+ok 51 - bootstrap restablece claim administrativo solo después de verificación real
+  ---
+  duration_ms: 3.0129
+  type: 'test'
+  ...
+# Subtest: callables administrativas rechazan anónimo y visualizador antes de acceder a datos
+ok 52 - callables administrativas rechazan anónimo y visualizador antes de acceder a datos
+  ---
+  duration_ms: 5.2174
+  type: 'test'
+  ...
+# Subtest: autorización exige sesión, perfil activo, claim coherente y correo real verificado
+ok 53 - autorización exige sesión, perfil activo, claim coherente y correo real verificado
+  ---
+  duration_ms: 0.8577
+  type: 'test'
+  ...
+# Subtest: un editor tiene permisos explícitos pero no puede ejercer funciones administrativas
+ok 54 - un editor tiene permisos explícitos pero no puede ejercer funciones administrativas
+  ---
+  duration_ms: 0.4042
+  type: 'test'
+  ...
+# Subtest: IDs administrativos no admiten rutas anidadas ni roles arbitrarios
+ok 55 - IDs administrativos no admiten rutas anidadas ni roles arbitrarios
+  ---
+  duration_ms: 0.5785
+  type: 'test'
+  ...
+# Subtest: alta de usuarios impide contraseñas débiles y acepta frases largas
+ok 56 - alta de usuarios impide contraseñas débiles y acepta frases largas
+  ---
+  duration_ms: 1.4307
+  type: 'test'
+  ...
+# Subtest: contacto rechaza tipos inválidos y exceso de longitud sin escribir datos
+ok 57 - contacto rechaza tipos inválidos y exceso de longitud sin escribir datos
+  ---
+  duration_ms: 2.6398
+  type: 'test'
+  ...
+# Subtest: reseña válida se guarda pendiente sin cédula y se rechaza duplicación
+ok 58 - reseña válida se guarda pendiente sin cédula y se rechaza duplicación
+  ---
+  duration_ms: 1.5049
+  type: 'test'
+  ...
+# Subtest: reseñas rechazan objetos, arrays, puntuación inválida y textos largos
+ok 59 - reseñas rechazan objetos, arrays, puntuación inválida y textos largos
+  ---
+  duration_ms: 0.6145
+  type: 'test'
+  ...
+# Subtest: encuesta declarada no se presenta como verificada y no conserva cédula
+ok 60 - encuesta declarada no se presenta como verificada y no conserva cédula
+  ---
+  duration_ms: 1.714
+  type: 'test'
+  ...
+# Subtest: encuestas no generan OTP ficticio ni hashes de identificación sin secreto
+ok 61 - encuestas no generan OTP ficticio ni hashes de identificación sin secreto
+  ---
+  duration_ms: 0.2894
+  type: 'test'
+  ...
+# Subtest: encuestas rechazan tipos y puntuaciones inválidos
+ok 62 - encuestas rechazan tipos y puntuaciones inválidos
+  ---
+  duration_ms: 0.3899
+  type: 'test'
+  ...
+# Subtest: contacto y encuesta fallan cerrados sin configuración o token antibot
+ok 63 - contacto y encuesta fallan cerrados sin configuración o token antibot
+  ---
+  duration_ms: 0.5777
+  type: 'test'
+  ...
+# Subtest: formularios rechazan otros orígenes y exceso de solicitudes también sin Origin
+ok 64 - formularios rechazan otros orígenes y exceso de solicitudes también sin Origin
+  ---
+  duration_ms: 0.3766
+  type: 'test'
+  ...
+# Subtest: rate limiter permite el límite, bloquea el siguiente y renueva ventana caducada
+ok 65 - rate limiter permite el límite, bloquea el siguiente y renueva ventana caducada
+  ---
+  duration_ms: 1.0847
+  type: 'test'
+  ...
+# Subtest: sesión de 24 horas usa auth_time original y rechaza ausencia, futuro y caducidad
+ok 66 - sesión de 24 horas usa auth_time original y rechaza ausencia, futuro y caducidad
+  ---
+  duration_ms: 1.8308
+  type: 'test'
+  ...
+# Subtest: proyección de acceso no resucita un perfil revocado con un evento anterior
+ok 67 - proyección de acceso no resucita un perfil revocado con un evento anterior
+  ---
+  duration_ms: 1.5728
+  type: 'test'
+  ...
+# Subtest: reCAPTCHA v3 exige score >=0.5, acción y hostname del sitio
+ok 68 - reCAPTCHA v3 exige score >=0.5, acción y hostname del sitio
+  ---
+  duration_ms: 1.4143
+  type: 'test'
+  ...
+# Subtest: el proveedor de ensayo no puede habilitarse fuera del emulador demo
+ok 69 - el proveedor de ensayo no puede habilitarse fuera del emulador demo
+  ---
+  duration_ms: 0.3569
+  type: 'test'
+  ...
+# Subtest: encuesta anónima rechaza datos personales, campos extra y puntuación fuera de rango
+ok 70 - encuesta anónima rechaza datos personales, campos extra y puntuación fuera de rango
+  ---
+  duration_ms: 1.0963
+  type: 'test'
+  ...
+# Subtest: transacción de encuesta deduplica y actualiza el mismo agregado sin PII
+ok 71 - transacción de encuesta deduplica y actualiza el mismo agregado sin PII
+  ---
+  duration_ms: 2.0898
+  type: 'test'
+  ...
+# Subtest: Web Push impide SSRF, secretos de gestión se aíslan por instalación y destinos externos
+ok 72 - Web Push impide SSRF, secretos de gestión se aíslan por instalación y destinos externos
+  ---
+  duration_ms: 1.2271
+  type: 'test'
+  ...
+# Subtest: eliminar una respuesta anónima decrementa sus cuatro contadores y conserva la deduplicación
+ok 73 - eliminar una respuesta anónima decrementa sus cuatro contadores y conserva la deduplicación
+  ---
+  duration_ms: 2.9654
+  type: 'test'
+  ...
+# Subtest: dos eliminaciones concurrentes de la misma respuesta no producen conteos negativos
+ok 74 - dos eliminaciones concurrentes de la misma respuesta no producen conteos negativos
+  ---
+  duration_ms: 0.8373
+  type: 'test'
+  ...
+# Subtest: contadores inconsistentes impiden el borrado; las respuestas legacy conservan su eliminación
+ok 75 - contadores inconsistentes impiden el borrado; las respuestas legacy conservan su eliminación
+  ---
+  duration_ms: 1.7324
+  type: 'test'
+  ...
+1..75
+# tests 75
+# suites 0
+# pass 75
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13564.9791

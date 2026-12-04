@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-12-03T21:06:58.427Z",
+  "project": "promoweapp",
+  "hostingVersion": "9b14a1cb00fbf143",
+  "hostingRelease": "1796331833961000",
+  "previousHostingVersion": "12e97383ad6b111a",
+  "activeFunctions": 33,
+  "region": "us-central1",
+  "functionsWithEvents": [
+    "editorSubmissionProjection",
+    "syncUserAccessProjection"
+  ],
+  "indexes": [
+    {
+      "collection": "resenas_turisticas",
+      "state": "READY"
+    },
+    {
+      "collection": "adminSubmissionIndex",
+      "state": "READY"
+    },
+    {
+      "collection": "submissions",
+      "state": "READY"
+    }
+  ],
+  "rules": [
+    {
+      "name": "projects/promoweapp/releases/firebase.storage/promoweapp.firebasestorage.app",
+      "ruleset": "projects/promoweapp/rulesets/2a19e640-1535-4848-9e95-c43d21f05990"
+    },
+    {
+      "name": "projects/promoweapp/releases/cloud.firestore",
+      "ruleset": "projects/promoweapp/rulesets/3d8749ef-b419-4b41-8753-f0baca88a83c"
+    }
+  ],
+  "rtdb": {
+    "rulesPublished": true,
+    "accessProfilesProjected": 12,
+    "backupsVerified": true
+  },
+  "firebaseAppsRegistered": [
+    "WEB",
+    "ANDROID",
+    "IOS"
+  ],
+  "nativePackagesPublished": false,
+  "mailProviderConfigured": false
+}

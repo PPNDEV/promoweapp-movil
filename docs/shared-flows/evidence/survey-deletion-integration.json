@@ -1,0 +1,32 @@
+{
+  "environment": "Local demo-promoweapp Firebase emulators only",
+  "startedAt": "2026-12-03T20:08:36.638Z",
+  "checks": [
+    {
+      "name": "anonymous-deletion-updates-total-and-four-question-counts-atomically",
+      "passed": true,
+      "totalDelta": 0,
+      "responseRemoved": true
+    },
+    {
+      "name": "deletion-preserves-dedup-and-duplicate-remains-409",
+      "passed": true,
+      "duplicateHttpStatus": 409,
+      "rawInstallationStored": false
+    },
+    {
+      "name": "repeated-deletion-does-not-decrement-again",
+      "passed": true
+    }
+  ],
+  "productionWrites": false,
+  "sourceHashes": {
+    "functions/src/admin.js": "7ed1cb4e3a18bc142625aea8a5a0885b0430624b5061b31d61d9f60f6616725f",
+    "functions/src/lib/surveyDeletion.js": "fb00a48846e815b112fed984c3886a604484b684267ff50a7a595e60aa49d289",
+    "functions/src/handlers/survey.js": "faaff77c8faba760bb24b0b3068aad085418b4530d1fd530cb3d545cafcfbc59"
+  },
+  "completedAt": "2026-12-03T20:08:44.796Z",
+  "passed": 3,
+  "failed": 0,
+  "note": "Uses a documentation-only synthetic network address to isolate its rate-limit fixture; no other test records or counters are reset."
+}

@@ -6,6 +6,7 @@ import { callBackend } from '../../services/backend';
 import { ManagementButton, ManagementNotice, ManagementPage } from '../../components/ManagementControls';
 import { createManagementStyles } from '../../components/managementStyles';
 import { useAppPalette } from '../../theme';
+import { confirmAction } from '../../services/confirmAction';
 
 type Request = { id: string; nombre?: string; ruc?: string; negocio?: string };
 
@@ -48,9 +49,7 @@ export default function ValidateAccountsScreen() {
           <Text style={styles.heading}>{item.negocio || item.nombre || 'Negocio'}</Text>
           <Text style={styles.muted}>RUC: {item.ruc || 'Sin información'}</Text>
           <ManagementButton styles={styles} title="Confirmar RUC y activar" icon="person-add-outline" variant="primary" disabled={busy} onPress={() => {
-            Alert.alert('Activar editor', 'Confirma que verificaste el RUC.', [
-              { text: 'Cancelar', style: 'cancel' }, { text: 'Activar', onPress: () => void decide(item.id, true) },
-            ]);
+            confirmAction('Activar editor', 'Confirma que verificaste el RUC.', () => void decide(item.id, true));
           }} />
           <ManagementButton styles={styles} title="Rechazar" disabled={busy} variant="danger" icon="close-outline" onPress={() => void decide(item.id, false)} />
         </View>

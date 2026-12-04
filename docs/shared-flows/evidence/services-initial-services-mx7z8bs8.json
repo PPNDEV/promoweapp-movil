@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "projectId": "demo-promoweapp",
+  "prefix": "services-mx7z8bs8",
+  "startedAt": "2026-12-03T19:57:45.512Z",
+  "environment": "Local Firebase Auth/Functions/Firestore/RTDB emulators; no production writes",
+  "region": "us-central1",
+  "checks": [
+    {
+      "name": "anonymous survey concurrent deduplication and exact statistics delta",
+      "requirements": [
+        "RF-TUR-06",
+        "RF-ADM-05",
+        "CP-005",
+        "CP-014",
+        "RNF-08"
+      ],
+      "passed": true,
+      "durationMs": 13594,
+      "httpStatuses": [
+        200,
+        409
+      ],
+      "responseId": "gpXdTw580wk3i4sEdMh5",
+      "correlatedRequestId": "services-mx7z8bs8-survey-b",
+      "totalDelta": 1,
+      "eachAnswerDelta": 1
+    },
+    {
+      "name": "anonymous survey has no personal data or raw installation and restricted statistics",
+      "requirements": [
+        "RF-TUR-06",
+        "RF-ADM-05",
+        "RNF-08"
+      ],
+      "passed": true,
+      "durationMs": 143,
+      "personalFieldsAbsent": true,
+      "rawInstallationAbsent": true,
+      "protectedDedup": true,
+      "admin": 200,
+      "viewer": 403,
+      "anonymous": 403,
+      "personalPayloadRejected": 400
+    },
+    {
+      "name": "reviews from web/mobile contract share pending queue and reject duplicate",
+      "requirements": [
+        "RF-TUR-05",
+        "CP-004",
+        "CP-013"
+      ],
+      "passed": true,
+      "durationMs": 2861,
+      "statuses": [
+        201,
+        409,
+        201
+      ],
+      "reviewIds": [
+        "DDmCCsiDQaG2ECgQxPhU",
+        "1Tc1y3B1FKnJxFS34MuG"
+      ],
+      "pendingPublicRead": 403
+    },
+    {
+      "name": "review moderation reason is private and average excludes rejected",
+      "requirements": [
+        "RF-ADM-03",
+        "RF-TUR-05",
+        "CP-013"
+      ],
+      "passed": true,
+      "durationMs": 3548,
+      "rejectedReasonPrivate": true,
+      "missingReason": 400,
+      "replayedDecision": true,
+      "queries": [
+        {
+          "client": "public-visitor",
+          "count": 1,
+          "average": 5
+        },
+        {
+          "client": "authenticated-visitor",
+          "count": 1,
+          "average": 5
+        }
+      ]
+    },
+    {
+      "name": "editor request inactive then activation synchronizes Auth profile claims mirror audit",
+      "requirements": [
+        "RF-EDI-01",
+        "RF-EDI-02",
+        "RF-ADM-02",
+        "CP-008",
+        "CP-015"
+      ],
+      "passed": false,
+      "durationMs": 19707,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'editor'\n"
+    },
+    {
+      "name": "activation notification records simulated transport without claiming email delivery",
+      "requirements": [
+        "RF-EDI-02",
+        "RF-ADM-02",
+        "CP-008"
+      ],
+      "passed": true,
+      "durationMs": 22,
+      "notificationKind": "editor-activated",
+      "transport": "simulated",
+      "realMailReceived": false
+    },
+    {
+      "name": "editor rejection remains inactive and role revocation rejects old session",
+      "requirements": [
+        "RF-ADM-02",
+        "RF-EDI-02",
+        "CP-015"
+      ],
+      "passed": true,
+      "durationMs": 7568,
+      "rejectedInactive": true,
+      "rejectionReasonStored": true,
+      "rejectedLogin": 400,
+      "oldEditorSessionDenied": 403,
+      "renewedRole": "visualizador"
+    },
+    {
+      "name": "Expo and Web Push require consent and isolate visitor management",
+      "requirements": [
+        "RF-TUR-07",
+        "CP-007"
+      ],
+      "passed": true,
+      "durationMs": 4799,
+      "consentRequired": true,
+      "repeatRegistrationStable": true,
+      "otherInstallationDenied": 403,
+      "invalidManagementDenied": 403,
+      "providers": [
+        "expo",
+        "webpush"
+      ],
+      "managementProofStoredOnlyHashed": true
+    },
+    {
+      "name": "push segmentation and campaign replay are simulated with zero real acceptances",
+      "requirements": [
+        "RF-ADM-04",
+        "CP-012"
+      ],
+      "passed": true,
+      "durationMs": 2493,
+      "segments": [
+        "turistas",
+        "editores",
+        "todos"
+      ],
+      "campaignReplay": true,
+      "externalDestinationRejected": 400,
+      "consentWithdrawal": true,
+      "providerAccepted": 0,
+      "realDeviceDelivery": false
+    },
+    {
+      "name": "contact origin payload CAPTCHA inbox and administrative privileges",
+      "requirements": [
+        "RF-TUR-08"
+      ],
+      "passed": true,
+      "durationMs": 3858,
+      "invalidPayload": 400,
+      "blockedOrigin": 403,
+      "validSubmission": 200,
+      "inboxAdmin": 200,
+      "inboxVisitor": 403,
+      "markedRead": true,
+      "editorDeleteDenied": 403,
+      "adminDelete": 200,
+      "requestId": "services-mx7z8bs8-contact-valid"
+    },
+    {
+      "name": "visits HTTP contract origin validation and persisted route",
+      "requirements": [
+        "RF-TUR-08"
+      ],
+      "passed": true,
+      "durationMs": 1979,
+      "invalidPayload": 400,
+      "blockedOrigin": 403,
+      "validVisit": 200,
+      "metrics": 200,
+      "requestId": "services-mx7z8bs8-visit-valid"
+    }
+  ],
+  "limitations": [
+    "HTTP and callable clients run from Node against local emulators; this is not physical Android/iOS or browser interaction proof.",
+    "Mail and push transports are simulated. Provider acceptance and device delivery are not accredited.",
+    "No global emulator reset or cleanup of another run's fixtures is performed."
+  ],
+  "version": {
+    "kind": "uncommitted-source-fingerprint",
+    "files": {
+      "functions/src/index.js": "08c314aed6c4d2e7d2aeeda7a22add633d56649a08eb2687be344ab5c6e15be1",
+      "functions/src/handlers/survey.js": "faaff77c8faba760bb24b0b3068aad085418b4530d1fd530cb3d545cafcfbc59",
+      "functions/src/handlers/editorRequests.js": "0a5eb3ad737431f622e61984a9086673f4f155d6bcdd19e5126f28d33d6f2652",
+      "functions/src/handlers/reviews.js": "4588645f9456d5fd35074b078f400d57b736dc5f56674d1f9153e94a2858bbf5",
+      "functions/src/pushNotifications.js": "cf9613078df9e0ba4b28f1ce0b60f5ffb0e0b325172ba86fd92526ae5b2222be",
+      "functions/src/lib/adminAuth.js": "af717bc65ed24cf69cf17dac5f82204b3c59ae65537110bb10325a29922d4a14",
+      "functions/src/lib/reviewModeration.js": "a23f722dc0ee88d2cd9f2557649f0f2d103f9ce0d44b6d3bd8ab2f3c0fa309b2",
+      "firestore.rules": "4f276d998f6a9506fb4da61918cd82e9b315ed58dfdd2bd4f3a8b7bb379cc9be",
+      "database.rules.json": "a43774172aad23652d29ff7d264bd9d1b925e3207a53b692e2a39bd257fcbc6b",
+      "scripts/verify-shared-services.mjs": "2524cbfe76bb3c4e62bb7535cc7d3ca7300133c39d85b3601879a26f99337ab5"
+    },
+    "fingerprint": "135332336793c56825b44f676a317ca7b6f3c63fd1f94573020150586ba4f6e9"
+  },
+  "finishedAt": "2026-12-03T19:58:46.108Z",
+  "passed": 10,
+  "failed": 1
+}

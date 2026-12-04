@@ -11,6 +11,7 @@ function createContactHandler({
   allowedOrigins,
   captcha,
   ipHashSecret,
+  verifyCaptchaFn = verifyCaptcha,
 }) {
   const {
     getClientIp,
@@ -46,7 +47,7 @@ function createContactHandler({
 
     const origin = String(request.get("origin") || "");
     if (!isOriginAllowed(origin, allowedOrigins)) {
-      logger.warn("contact origin blocked", { origin, requestId });
+      logger.warn("contact origin blocked", { code: "origin-not-allowed", requestId });
       response.status(403).json({ ok: false, error: "origin-not-allowed" });
       return;
     }
@@ -63,10 +64,17 @@ function createContactHandler({
       return;
     }
 
+    if (!httpUtils.hasValidTextFields(request.body, {
+      nombre: 80, correo: 120, mensaje: 1000, captchaToken: 2048,
+    })) {
+      response.status(400).json({ ok: false, error: "invalid-payload" });
+      return;
+    }
+
     const nombre = normalizeText(request.body?.nombre, 80);
     const correo = normalizeText(request.body?.correo, 120);
     const mensaje = normalizeText(request.body?.mensaje, 1000);
-    const captchaToken = normalizeText(request.body?.captchaToken, 2000);
+    const captchaToken = normalizeText(request.body?.captchaToken, 2048);
 
     if (!nombre || !correo || !mensaje) {
       response.status(400).json({ ok: false, error: "invalid-payload" });
@@ -84,13 +92,17 @@ function createContactHandler({
     }
 
     const captchaSecret = captcha?.secret;
+    if (!captchaSecret) {
+      response.status(503).json({ ok: false, error: "configuration-error" });
+      return;
+    }
     if (captchaSecret) {
       if (!captchaToken) {
         response.status(400).json({ ok: false, error: "captcha-required" });
         return;
       }
 
-      const captchaResult = await verifyCaptcha({
+      const captchaResult = await verifyCaptchaFn({
         token: captchaToken,
         secret: captchaSecret,
         provider: captcha?.provider,
@@ -122,7 +134,7 @@ function createContactHandler({
       logger.info("contact stored", { requestId });
       response.status(200).json({ ok: true });
     } catch (error) {
-      logger.error("submitContactMessage error", { error, requestId });
+      logger.error("submitContactMessage error", { code: "contact-write-failed", requestId });
       response.status(500).json({ ok: false, error: "internal" });
     }
   };

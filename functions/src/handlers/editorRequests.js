@@ -2,9 +2,15 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
+const { FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { logAdminAction } = require("../lib/audit");
 const { verifyCaptcha } = require("../lib/captcha");
+const { editorMail } = require("../lib/editorNotifications");
+const { refreshUserAccess } = require("../lib/accessProjection");
+const { getRequestId } = require("../lib/httpUtils");
 const { createRateLimiter } = require("../lib/rateLimiter");
+const { getAllowedOrigins, hasValidTextFields } = require("../lib/httpUtils");
+const { assertDocumentId, assertNewUserCredentials } = require("../lib/adminValidation");
 const {
   ROLE_ADMIN,
   ROLE_EDITOR,
@@ -13,6 +19,7 @@ const {
 } = require("../lib/adminAuth");
 
 const db = admin.firestore();
+const allowedOrigins = getAllowedOrigins();
 const SOLICITUDES_COLLECTION = "solicitudes_editores";
 const USERS_PUBLIC_COLLECTION = "usersPublic";
 const USERS_PRIVATE_COLLECTION = "usersPrivate";
@@ -27,10 +34,11 @@ const ALLOWED_CATEGORIES = new Set([
 ]);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const captchaSecret = defineSecret("CAPTCHA_SECRET");
+const ipHashSecret = defineSecret("IP_HASH_SECRET");
 const { enforceRateLimit } = createRateLimiter({
   db,
-  FieldValue: admin.firestore.FieldValue,
-  Timestamp: admin.firestore.Timestamp,
+  FieldValue,
+  Timestamp,
 });
 
 function clean(value, maxLength) {
@@ -95,16 +103,23 @@ const region = "us-central1";
  */
 exports.solicitarCuentaEditor = onCall({
   region,
-  secrets: [captchaSecret],
+  cors: allowedOrigins,
+  secrets: [captchaSecret, ipHashSecret],
   enforceAppCheck: process.env.ENFORCE_APP_CHECK === "true",
 }, async (request) => {
   const data = request.data || {};
+  const requestId = getRequestId(request.rawRequest || { get: () => "" });
+  if (!hasValidTextFields(data, {
+    nombre: 120, email: 200, password: 128, ruc: 20, negocio: 160,
+    isla: 80, categoria: 40, telefono: 40, captchaToken: 2000,
+  })) throw new HttpsError("invalid-argument", "Datos de solicitud inválidos.");
+  assertNewUserCredentials({ email: data.email, password: data.password, displayName: data.nombre });
   const nombre = clean(data.nombre, 120);
   const email = String(data.email || "")
     .trim()
     .toLowerCase();
   const password = String(data.password || "");
-  const ruc = String(data.ruc || "").replace(/\D/g, "");
+  const ruc = String(data.ruc || "").trim();
   const negocio = clean(data.negocio, 160);
   const isla = clean(data.isla, 80);
   const categoria = clean(data.categoria, 40);
@@ -118,6 +133,9 @@ exports.solicitarCuentaEditor = onCall({
     throw new HttpsError("resource-exhausted", "Demasiados intentos. Espera unos minutos.");
   }
   const secret = process.env.CAPTCHA_SECRET || captchaSecret.value() || "";
+  if (!secret) {
+    throw new HttpsError("unavailable", "La verificación antibot no está configurada.");
+  }
   if (secret) {
     if (!captchaToken) throw new HttpsError("invalid-argument", "Confirma el CAPTCHA.");
     const captchaResult = await verifyCaptcha({
@@ -139,10 +157,10 @@ exports.solicitarCuentaEditor = onCall({
   if (!isValidEmail(email)) {
     throw new HttpsError("invalid-argument", "Correo electrónico no válido.");
   }
-  if (password.length < 10) {
+  if (password.length < 12) {
     throw new HttpsError(
       "invalid-argument",
-      "La contraseña debe tener al menos 10 caracteres.",
+      "La contraseña debe tener al menos 12 caracteres.",
     );
   }
   if (!isValidRuc(ruc)) {
@@ -172,9 +190,10 @@ exports.solicitarCuentaEditor = onCall({
       email,
       password,
       displayName: nombre,
+      disabled: true,
     });
   } catch (error) {
-    logger.error("Error creando cuenta de editor", error);
+    logger.error("Error creando cuenta de editor", { requestId, code: "editor-auth-create-failed" });
     throw new HttpsError("internal", "No se pudo crear la cuenta.");
   }
 
@@ -188,16 +207,16 @@ exports.solicitarCuentaEditor = onCall({
       uid,
       displayName: nombre,
       role: ROLE_VIEWER,
-      active: true,
+      active: false,
       requestStatus: "pendiente_ruc",
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     });
     batch.set(db.collection(USERS_PRIVATE_COLLECTION).doc(uid), {
       uid,
       email,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     });
     batch.set(db.collection(SOLICITUDES_COLLECTION).doc(uid), {
       uid,
@@ -209,122 +228,91 @@ exports.solicitarCuentaEditor = onCall({
       categoria: categoria || "otro",
       telefono,
       estado: "pendiente_ruc",
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     });
+    batch.set(db.collection("adminNotifications").doc(`editor-request-${uid}`), {
+      type: "editor-request", entityId: uid, status: "unread", requestId,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    const notification = editorMail("editor-requested", String(process.env.EDITOR_NOTIFICATION_RECIPIENTS || "").split(",").map(value => value.trim()));
+    if (notification) batch.set(db.collection("notificationOutbox").doc(`editor-request-${uid}`), notification);
     await batch.commit();
   } catch (error) {
-    logger.error("Error guardando solicitud de editor", error);
+    logger.error("Error guardando solicitud de editor", { requestId, code: "editor-request-write-failed" });
     await admin
       .auth()
       .deleteUser(uid)
       .catch((deleteError) =>
-        logger.warn(`No se pudo revertir la cuenta ${uid}`, deleteError),
+        logger.warn("No se pudo revertir la cuenta", { requestId, code: "editor-auth-rollback-failed", uid }),
       );
     throw new HttpsError("internal", "No se pudo registrar la solicitud.");
   }
 
-  return { success: true };
+  return { success: true, requestId, status: "pendiente_ruc", active: false };
 });
 
 /**
  * RF-ADM-02: el administrador valida el RUC y promueve al solicitante a editor.
  */
-exports.aprobarSolicitudEditor = onCall({ region }, async (request) => {
-  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
-  const targetUid = String(request.data?.uid || "").trim();
-  if (!targetUid) {
-    throw new HttpsError("invalid-argument", "Falta el ID de la solicitud.");
-  }
-
-  const solicitudRef = db.collection(SOLICITUDES_COLLECTION).doc(targetUid);
-  const solicitudSnap = await solicitudRef.get();
-  if (!solicitudSnap.exists) {
-    throw new HttpsError("not-found", "La solicitud no existe.");
-  }
-
-  await admin.auth().setCustomUserClaims(targetUid, { role: ROLE_EDITOR });
-  await admin.auth().updateUser(targetUid, { disabled: false });
-
-  const targetUser = await admin
-    .auth()
-    .getUser(targetUid)
-    .catch(() => null);
-
-  await db.collection(USERS_PUBLIC_COLLECTION).doc(targetUid).set(
-    {
-      displayName:
-        targetUser?.displayName || targetUser?.email || "Editor",
-      role: ROLE_EDITOR,
-      active: true,
-      requestStatus: "aprobada",
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    },
-    { merge: true },
-  );
-
-  await solicitudRef.update({
-    estado: "aprobada",
-    reviewedBy: request.auth.uid,
-    reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
-
-  await logAdminAction(
-    { db, FieldValue: admin.firestore.FieldValue, logger },
-    request.auth.uid,
-    "editor.request.approve",
-    { uid: targetUid },
-  );
-
-  return { success: true };
-});
-
-/**
- * RF-EDI-02: una solicitud rechazada deja la cuenta deshabilitada para que el
- * solicitante no pueda autenticarse.
- */
-exports.rechazarSolicitudEditor = onCall({ region }, async (request) => {
-  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+async function resolveEditorRequest(request, decision) {
+  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+  if (!hasValidTextFields(request.data, { uid: 128, motivo: 280 })) throw new HttpsError("invalid-argument", "Datos de solicitud inválidos.");
   const targetUid = String(request.data?.uid || "").trim();
   const motivo = clean(request.data?.motivo, 280);
-  if (!targetUid) {
-    throw new HttpsError("invalid-argument", "Falta el ID de la solicitud.");
-  }
-
+  assertDocumentId(targetUid, "ID de usuario");
+  if (decision === "reject" && motivo.length < 3) throw new HttpsError("invalid-argument", "Escribe el motivo del rechazo.");
   const solicitudRef = db.collection(SOLICITUDES_COLLECTION).doc(targetUid);
-  const solicitudSnap = await solicitudRef.get();
-  if (!solicitudSnap.exists) {
-    throw new HttpsError("not-found", "La solicitud no existe.");
-  }
-
-  await admin
-    .auth()
-    .updateUser(targetUid, { disabled: true })
-    .catch((error) =>
-      logger.warn(`No se pudo deshabilitar la cuenta ${targetUid}`, error),
-    );
-
-  await db.collection(USERS_PUBLIC_COLLECTION).doc(targetUid).set(
-    {
-      active: false,
-      requestStatus: "rechazada",
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    },
-    { merge: true },
-  );
-
-  await solicitudRef.update({
-    estado: "rechazada",
-    motivo,
-    reviewedBy: request.auth.uid,
-    reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
+  const desiredState = decision === "approve" ? "aprobada" : "rechazada";
+  const previous = await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(solicitudRef);
+    if (!snapshot.exists) throw new HttpsError("not-found", "La solicitud no existe.");
+    const current = snapshot.data();
+    if ((current.decision && current.decision !== decision)
+      || (["aprobada", "rechazada"].includes(current.estado) && current.estado !== desiredState)) {
+      throw new HttpsError("failed-precondition", "La solicitud ya tiene otra decisión.");
+    }
+    // A historical approval is a receipt, never a command to undo a later
+    // suspension or role change. Replays must not modify Auth or the profile.
+    if (current.estado === desiredState && (!current.decisionStatus || current.decisionStatus === "completed")) {
+      return { ...current, completedReplay: true };
+    }
+    transaction.set(solicitudRef, { decision, decisionStatus: "provisioning", decisionActor: current.decisionActor || request.auth.uid,
+      ...(decision === "reject" ? { decisionReason: current.decisionReason || motivo } : {}),
+    }, { merge: true });
+    return current;
   });
+  if (previous.completedReplay) return { success: true, status: desiredState, replay: true, notificationStatus: "already-queued" };
+  // Auth and Firestore cannot share a transaction. A durable decision lock
+  // makes the same operation recoverable and excludes an opposing decision.
+  const targetUser = await admin.auth().getUser(targetUid);
+  const approved = decision === "approve";
+  await admin.auth().setCustomUserClaims(targetUid, { ...(targetUser.customClaims || {}), role: approved ? ROLE_EDITOR : ROLE_VIEWER });
+  await admin.auth().updateUser(targetUid, { disabled: !approved });
+  if (!approved) await admin.auth().revokeRefreshTokens(targetUid);
+  const notificationRef = db.collection("notificationOutbox").doc(`editor-activation-${targetUid}`);
+  await db.runTransaction(async transaction => {
+    const [current, existingMail] = await Promise.all([transaction.get(solicitudRef), transaction.get(notificationRef)]);
+    const state = current.data();
+    if (state.decision !== decision) throw new HttpsError("aborted", "La decisión cambió. Actualiza la bandeja.");
+    transaction.set(db.collection(USERS_PUBLIC_COLLECTION).doc(targetUid), {
+      displayName: targetUser.displayName || previous.nombre || "Editor", role: approved ? ROLE_EDITOR : ROLE_VIEWER,
+      active: approved, requestStatus: desiredState, updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    transaction.set(solicitudRef, {
+      estado: desiredState, decisionStatus: "completed", reviewedBy: state.decisionActor,
+      reviewedAt: state.reviewedAt || FieldValue.serverTimestamp(), ...(approved ? {} : { motivo: state.decisionReason }),
+    }, { merge: true });
+    transaction.set(db.collection("adminAudit").doc(`editor-request-${targetUid}-${decision}`), {
+      uid: state.decisionActor, action: `editor.request.${decision}`, details: { uid: targetUid }, createdAt: FieldValue.serverTimestamp(),
+    });
+    if (approved && !existingMail.exists) {
+      const notification = editorMail("editor-activated", targetUser.email);
+      if (notification) transaction.set(notificationRef, notification);
+    }
+  });
+  await refreshUserAccess(targetUid);
+  return { success: true, status: desiredState, notificationStatus: approved ? "queued" : "not-requested" };
+}
 
-  await logAdminAction(
-    { db, FieldValue: admin.firestore.FieldValue, logger },
-    request.auth.uid,
-    "editor.request.reject",
-    { uid: targetUid },
-  );
-
-  return { success: true };
-});
+exports.aprobarSolicitudEditor = onCall({ cors: allowedOrigins, region }, request => resolveEditorRequest(request, "approve"));
+exports.rechazarSolicitudEditor = onCall({ cors: allowedOrigins, region }, request => resolveEditorRequest(request, "reject"));

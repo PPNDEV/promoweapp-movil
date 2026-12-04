@@ -1,0 +1,85 @@
+:root {
+  --motion-fast: 150ms;
+  --motion-control: 220ms;
+  --motion-enter: 420ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
+}
+/* Existing reveal markup is always visible. Progressive enhancement supplies
+   one-shot viewport entries without ever withholding content. */
+#root .reveal { opacity: 1; transform: none; animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #root :is(.btn, .auth-submit, .auth-reset, .auth-password-toggle, .promo-select-trigger,
+    .publication-button, .publication-icon-button, .admin-icon-button,
+    .sidebar-nav-item, .auth-language-trigger, .language-picker-trigger,
+    .hero-arrow, .gallery-lightbox-close, .gallery-lightbox-arrow) {
+    transition: transform var(--motion-control) var(--motion-ease),
+      background-color var(--motion-control), color var(--motion-control),
+      border-color var(--motion-control), box-shadow var(--motion-control), opacity var(--motion-fast);
+  }
+  :where(input, textarea) {
+    transition: border-color var(--motion-control), box-shadow var(--motion-control), background-color var(--motion-control);
+  }
+  .auth-page .auth-panel { animation: promo-page-enter 440ms var(--motion-ease) backwards; }
+  .auth-page .auth-brand { animation: promo-item-enter 520ms var(--motion-ease) 60ms backwards; }
+  .auth-page .auth-story-body { animation: promo-item-enter 600ms var(--motion-ease) 120ms backwards; }
+  .auth-page .auth-form > .auth-field:nth-child(1) { animation: promo-item-enter 450ms var(--motion-ease) 80ms backwards; }
+  .auth-page .auth-form > .auth-field:nth-child(2) { animation: promo-item-enter 450ms var(--motion-ease) 140ms backwards; }
+  .auth-page .auth-submit { animation: promo-item-enter 450ms var(--motion-ease) 190ms backwards; }
+  .promo-select .promo-select-menu:popover-open,
+  .auth-language .auth-language-menu,
+  .language-picker-menu.open { animation: promo-menu-enter 180ms var(--motion-ease) backwards; transform-origin: center top; }
+  .promo-select-option { transition: background-color 130ms, color 130ms, box-shadow 130ms; }
+  @media (width < 1600px) {
+    .header .nav.open { animation: promo-menu-enter 220ms var(--motion-ease) backwards; }
+    .header .nav.open > .nav-link { animation: promo-item-enter 280ms var(--motion-ease) backwards; }
+    .header .nav.open > .nav-link:nth-child(n+4) { animation-delay: 35ms; }
+    .header .nav.open > .nav-link:nth-child(n+7) { animation-delay: 70ms; }
+  }
+  .auth-alert, .publication-feedback, .admin-feedback { animation: promo-item-enter 260ms var(--motion-ease) backwards; }
+  .modal-overlay, .publication-drawer-overlay, .publication-confirm-overlay { animation-duration: 200ms; }
+  .modal-box, .publication-restore-dialog { animation-duration: 280ms; animation-timing-function: var(--motion-ease); }
+  .admin-layout .admin-data-table tbody tr { transition: background-color 180ms; }
+  .admin-layout .sidebar-nav-item { transition: background-color 180ms, color 180ms, padding-left 220ms var(--motion-ease); }
+  .admin-layout .sidebar-nav-item:hover:not(:disabled) { padding-left: 20px; }
+  .admin-layout .sidebar-nav-item svg { transition: color 180ms, transform 220ms var(--motion-ease); }
+  .admin-layout .sidebar-nav-item:hover:not(:disabled) svg { transform: translateX(2px); }
+  :is(.activity-card, .evento-card, .info-card, .explore-card, .galeria-item, .admin-kpi-card, .admin-module-card) {
+    transition: transform 300ms var(--motion-ease), box-shadow 300ms var(--motion-ease), border-color 220ms;
+  }
+  :is(.activity-card, .evento-card, .info-card, .explore-card, .galeria-item) img {
+    transition: transform 650ms var(--motion-ease), filter 400ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.activity-card, .evento-card, .info-card, .explore-card, .galeria-item):hover {
+      transform: translateY(-5px); box-shadow: 0 16px 34px #0a2b3824;
+    }
+    :is(.admin-kpi-card, .admin-module-card):hover { transform: translateY(-3px); }
+    :is(.activity-card, .evento-card, .info-card, .explore-card, .galeria-item):hover img { transform: scale(1.045); }
+    #root :is(.btn, .auth-submit, .publication-button):hover:not(:disabled) { transform: translateY(-2px); }
+    #root .admin-layout .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .auth-submit:hover:not(:disabled) .auth-forward { transform: rotate(180deg) translateX(-4px); }
+    .auth-forward { transition: transform 220ms var(--motion-ease); }
+    .footer-links a { transition: translate 200ms var(--motion-ease), color 200ms; }
+    .footer-links a:hover { translate: 4px 0; }
+  }
+  #root :is(.btn, .auth-submit, .publication-button, .publication-icon-button, .promo-select-trigger,
+    .auth-password-toggle, .admin-icon-button, .hero-arrow):active:not(:disabled) {
+    transform: translateY(1px) scale(.98); transition-duration: 90ms;
+  }
+}
+@keyframes promo-page-enter { from { opacity: .5; } to { opacity: 1; } }
+@keyframes promo-item-enter { from { opacity: .3; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes promo-menu-enter { from { opacity: .2; translate: 0 -5px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #root *, #root *::before, #root *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0s !important; scroll-behavior: auto !important;
+  }
+  #root :is(.activity-card, .evento-card, .info-card, .explore-card, .galeria-item,
+    .admin-kpi-card, .admin-module-card, .auth-panel, .auth-brand, .auth-story-body,
+    .auth-field, .auth-submit, .promo-select-menu) { translate: none !important; scale: none !important; }
+  #root :is(.activity-card, .evento-card, .info-card, .explore-card, .galeria-item,
+    .admin-kpi-card, .admin-module-card):hover { transform: none; }
+  #root :is(.activity-card, .evento-card, .info-card, .explore-card, .galeria-item):hover img { transform: none; }
+}

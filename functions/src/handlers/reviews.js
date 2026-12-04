@@ -13,6 +13,8 @@ function isValidCedula(value) {
 function createReviewHandler({ db, FieldValue, logger, enforceRateLimit,
   rateWindowMs, rateLimit, httpUtils, allowedOrigins, identityHashSecret }) {
   return async (request, response) => {
+    const requestId = httpUtils.getRequestId(request);
+    response.set("x-request-id", requestId);
     if (request.method === "OPTIONS") return response.status(204).send("");
     if (request.method !== "POST") return response.status(405).json({ ok: false, error: "method-not-allowed" });
     const origin = String(request.get("origin") || "");
@@ -26,6 +28,12 @@ function createReviewHandler({ db, FieldValue, logger, enforceRateLimit,
     const rateCheck = await enforceRateLimit(`reviews:${ip}`, rateLimit, rateWindowMs);
     if (!rateCheck.allowed) return response.status(429).json({ ok: false, error: "rate-limited" });
 
+    if (!httpUtils.hasValidTextFields(request.body, {
+      nombre: 80, cedula: 20, tipoObjetivo: 24, objetivoId: 140,
+      objetivoNombre: 120, isla: 80, opinion: 600,
+    }) || !["number", "string"].includes(typeof request.body?.calificacion)) {
+      return response.status(400).json({ ok: false, error: "invalid-payload" });
+    }
     const nombre = httpUtils.normalizeText(request.body?.nombre, 80);
     const cedula = String(request.body?.cedula || "").replace(/\D/g, "");
     const tipoObjetivo = httpUtils.normalizeText(request.body?.tipoObjetivo, 24);
@@ -58,10 +66,11 @@ function createReviewHandler({ db, FieldValue, logger, enforceRateLimit,
         transaction.create(reviewRef, { nombre, tipoObjetivo, objetivoId, objetivoNombre, isla,
           calificacion, opinion, estado: "pendiente", fecha: FieldValue.serverTimestamp() });
       });
-      return response.status(201).json({ ok: true });
+      logger.info("review submitted", { requestId, code: "review-pending", reviewId: reviewRef.id });
+      return response.status(201).json({ ok: true, reviewId: reviewRef.id, status: "pendiente", requestId });
     } catch (error) {
       if (error.code === "duplicate-review") return response.status(409).json({ ok: false, error: "duplicate-review" });
-      logger.error("submitReview error", { error });
+      logger.error("submitReview error", { requestId, code: "review-write-failed" });
       return response.status(500).json({ ok: false, error: "internal" });
     }
   };

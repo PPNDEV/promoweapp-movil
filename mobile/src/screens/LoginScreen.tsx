@@ -40,7 +40,7 @@ export default function LoginScreen() {
           <Ionicons name="storefront-outline" size={27} color={theme.accent} />
         </View>
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>Inicia sesión</Text>
-        <Text style={[styles.description, { color: theme.muted }]}>Ingresa con tu cuenta de editor para gestionar tu negocio.</Text>
+        <Text style={[styles.description, { color: theme.muted }]}>Accede con tu cuenta de editor o administrador.</Text>
         <Text style={[styles.label, { color: theme.text }]}>Correo electrónico</Text>
         <View style={[styles.inputRow, { backgroundColor: theme.soft, borderColor: theme.border }]}>
           <Ionicons name="mail-outline" size={19} color={theme.accent} />

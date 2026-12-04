@@ -1,0 +1,31 @@
+# Promowebapp
+
+Portal turístico oficial del GAD Municipal de Santa Rosa, provincia de El Oro,
+Ecuador. Publica información turística verificada por el municipio: qué visitar,
+dónde comer y dormir, cómo llegar, agenda de eventos y biodiversidad local.
+
+El contenido lo mantienen editores acreditados por el municipio a través de un
+panel de administración; todo lo que aparece en estas rutas está publicado y
+aprobado. El sitio está disponible en español, inglés y portugués.
+
+## Secciones
+
+- [Inicio](https://promoweapp.web.app/): portada con destinos destacados y agenda.
+- [Explorar](https://promoweapp.web.app/explorar): catálogo completo de contenido publicado.
+- [Actividades](https://promoweapp.web.app/actividades): qué hacer en el cantón.
+- [Gastronomía](https://promoweapp.web.app/gastronomia): restaurantes y cocina local.
+- [Hospedaje](https://promoweapp.web.app/hospedaje): alojamientos registrados.
+- [Transporte](https://promoweapp.web.app/transporte): cooperativas y rutas de acceso.
+- [Flora y fauna](https://promoweapp.web.app/flora-fauna): biodiversidad y áreas naturales.
+- [Eventos](https://promoweapp.web.app/eventos): agenda cultural y festividades.
+- [Galería](https://promoweapp.web.app/galeria): fotografías del cantón.
+- [Información turística](https://promoweapp.web.app/informacion): datos para planificar la visita.
+- [Reseñas](https://promoweapp.web.app/resenas): opiniones de visitantes.
+
+## Notas para rastreadores
+
+- El mapa del sitio está en [sitemap.xml](https://promoweapp.web.app/sitemap.xml).
+- Las rutas bajo `/admin`, `/login` y `/registro-editor` son privadas y no
+  contienen información turística.
+- Cada ficha de contenido vive en `/<seccion>/<slug>` y se sirve prerenderizada
+  con sus metadatos y datos estructurados schema.org.

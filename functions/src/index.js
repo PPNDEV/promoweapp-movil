@@ -15,7 +15,7 @@ setGlobalOptions({ cpu: "gcf_gen1" });
 admin.initializeApp();
 
 const db = admin.firestore();
-const { FieldValue, Timestamp } = admin.firestore;
+const { FieldValue, Timestamp } = require("firebase-admin/firestore");
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_CONTACT = 5;
@@ -40,6 +40,7 @@ const corsOption = allowedOrigins;
 const captchaProvider = process.env.CAPTCHA_PROVIDER || "turnstile";
 const captchaSecret = defineSecret("CAPTCHA_SECRET");
 const ipHashSecret = defineSecret("IP_HASH_SECRET");
+const surveyCaptchaSecret = defineSecret("SURVEY_CAPTCHA_SECRET");
 const protectedCaptcha = {
   get secret() {
     return process.env.CAPTCHA_SECRET || captchaSecret.value() || "";
@@ -51,6 +52,11 @@ const surveyCaptcha = {
     return process.env.CAPTCHA_SECRET || captchaSecret.value() || "";
   },
   provider: captchaProvider,
+};
+const anonymousSurveyCaptcha = {
+  get secret() { return process.env.SURVEY_CAPTCHA_SECRET || surveyCaptchaSecret.value() || ""; },
+  provider: process.env.SURVEY_CAPTCHA_PROVIDER || "recaptchav3",
+  allowedHostnames: (process.env.SURVEY_CAPTCHA_HOSTNAMES || "promoweapp.web.app,promoweapp.firebaseapp.com").split(",").map(value => value.trim()).filter(Boolean),
 };
 
 const { enforceRateLimit } = createRateLimiter({ db, FieldValue, Timestamp });
@@ -90,6 +96,7 @@ const surveyHandler = createSurveyHandler({
   httpUtils,
   allowedOrigins,
   captcha: surveyCaptcha,
+  anonymousCaptcha: anonymousSurveyCaptcha,
   ipHashSecret: process.env.IP_HASH_SECRET || "",
 });
 
@@ -131,7 +138,7 @@ exports.submitSurvey = onRequest(
     invoker: "public",
     maxInstances: 10,
     enforceAppCheck,
-    secrets: [captchaSecret, ipHashSecret],
+    secrets: [captchaSecret, ipHashSecret, surveyCaptchaSecret],
   },
   surveyHandler,
 );
@@ -143,11 +150,17 @@ exports.submitReview = onRequest(
 
 const adminFunctions = require("./admin");
 exports.adminUpsertContent = adminFunctions.adminUpsertContent;
+exports.editorListSubmissions = adminFunctions.editorListSubmissions;
+exports.editorGetSubmission = adminFunctions.editorGetSubmission;
+exports.editorSubmissionProjection = require("./editorialProjection").editorSubmissionProjection;
 exports.adminUpsertSection = adminFunctions.adminUpsertSection;
 exports.adminDeleteContent = adminFunctions.adminDeleteContent;
+exports.adminGetContentState = adminFunctions.adminGetContentState;
+exports.adminListContentHistory = adminFunctions.adminListContentHistory;
+exports.adminGetContentVersion = adminFunctions.adminGetContentVersion;
+exports.adminRestoreContentVersion = adminFunctions.adminRestoreContentVersion;
 exports.aprobarPublicacion = adminFunctions.aprobarPublicacion;
 exports.rechazarPublicacion = adminFunctions.rechazarPublicacion;
-exports.editorListSubmissions = adminFunctions.editorListSubmissions;
 exports.adminCreateUser = adminFunctions.adminCreateUser;
 exports.adminListUsers = adminFunctions.adminListUsers;
 exports.adminUpdateUserRole = adminFunctions.adminUpdateUserRole;
@@ -158,6 +171,7 @@ exports.adminDeleteContactMessage = adminFunctions.adminDeleteContactMessage;
 exports.adminUpdateReviewStatus = adminFunctions.adminUpdateReviewStatus;
 exports.adminDeleteReview = adminFunctions.adminDeleteReview;
 exports.sincronizarMiRol = adminFunctions.sincronizarMiRol;
+exports.syncUserAccessProjection = require("./lib/accessProjection").syncUserAccessProjection;
 
 const pushNotifications = require("./pushNotifications");
 exports.registerPushToken = pushNotifications.registerPushToken;
@@ -168,3 +182,6 @@ const editorRequests = require("./handlers/editorRequests");
 exports.solicitarCuentaEditor = editorRequests.solicitarCuentaEditor;
 exports.aprobarSolicitudEditor = editorRequests.aprobarSolicitudEditor;
 exports.rechazarSolicitudEditor = editorRequests.rechazarSolicitudEditor;
+if (process.env.DISABLE_EDITOR_MAIL !== "true") {
+  exports.deliverEditorNotification = require("./lib/editorNotifications").createEditorNotificationDelivery();
+}

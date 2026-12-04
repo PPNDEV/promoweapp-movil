@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-03T20:16:38.718Z",
+  "source": "frontend/",
+  "destination": "integrations/promoweapp-movil/frontend/",
+  "copiedFiles": 168,
+  "mismatches": [],
+  "sourceFingerprint": "abfd5a06239c7266f6eefe21e7b98fd28468531c1fe355d82598af2fd28cf494",
+  "build": {
+    "command": "npm run build",
+    "cwd": "integrations/promoweapp-movil",
+    "result": "passed",
+    "output": "frontend/dist"
+  },
+  "unitTests": {
+    "command": "npm run test:web",
+    "passed": 75,
+    "failed": 0
+  },
+  "dependencyInstall": {
+    "command": "npm --prefix frontend ci --ignore-scripts --no-audit --no-fund",
+    "result": "passed",
+    "packages": 33
+  },
+  "hostingPublic": "frontend/dist",
+  "existingSharedSourcePreserved": true,
+  "noCommitOrPush": true,
+  "excluded": [
+    "node_modules",
+    "dist",
+    ".vite",
+    ".env files except .env.example",
+    "*.local",
+    "*.log",
+    "credentials",
+    "recovery/private"
+  ]
+}

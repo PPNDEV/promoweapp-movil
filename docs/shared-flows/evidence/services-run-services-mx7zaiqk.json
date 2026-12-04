@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "projectId": "demo-promoweapp",
+  "prefix": "services-mx7zaiqk",
+  "startedAt": "2026-12-03T19:59:27.837Z",
+  "environment": "Local Firebase Auth/Functions/Firestore/RTDB emulators; no production writes",
+  "region": "us-central1",
+  "checks": [
+    {
+      "name": "editor request inactive then activation synchronizes Auth profile claims mirror audit",
+      "requirements": [
+        "RF-EDI-01",
+        "RF-EDI-02",
+        "RF-ADM-02",
+        "CP-008",
+        "CP-015"
+      ],
+      "passed": true,
+      "durationMs": 642,
+      "uid": "nLvMWNj9johTddwPDurjZysXM10f",
+      "inactiveBeforeApproval": true,
+      "loginBeforeApproval": 400,
+      "loginAfterApproval": 200,
+      "claims": "editor",
+      "profileActive": true,
+      "mirrorActive": true,
+      "audit": true,
+      "administratorNotice": true,
+      "completedApprovalReplayDoesNotRegrantRoleOrReactivate": true
+    }
+  ],
+  "limitations": [
+    "HTTP and callable clients run from Node against local emulators; this is not physical Android/iOS or browser interaction proof.",
+    "Mail and push transports are simulated. Provider acceptance and device delivery are not accredited.",
+    "No global emulator reset or cleanup of another run's fixtures is performed."
+  ],
+  "version": {
+    "kind": "uncommitted-source-fingerprint",
+    "files": {
+      "functions/src/index.js": "08c314aed6c4d2e7d2aeeda7a22add633d56649a08eb2687be344ab5c6e15be1",
+      "functions/src/handlers/survey.js": "faaff77c8faba760bb24b0b3068aad085418b4530d1fd530cb3d545cafcfbc59",
+      "functions/src/handlers/editorRequests.js": "0a5eb3ad737431f622e61984a9086673f4f155d6bcdd19e5126f28d33d6f2652",
+      "functions/src/handlers/reviews.js": "4588645f9456d5fd35074b078f400d57b736dc5f56674d1f9153e94a2858bbf5",
+      "functions/src/pushNotifications.js": "cf9613078df9e0ba4b28f1ce0b60f5ffb0e0b325172ba86fd92526ae5b2222be",
+      "functions/src/lib/adminAuth.js": "af717bc65ed24cf69cf17dac5f82204b3c59ae65537110bb10325a29922d4a14",
+      "functions/src/lib/reviewModeration.js": "a23f722dc0ee88d2cd9f2557649f0f2d103f9ce0d44b6d3bd8ab2f3c0fa309b2",
+      "firestore.rules": "4f276d998f6a9506fb4da61918cd82e9b315ed58dfdd2bd4f3a8b7bb379cc9be",
+      "database.rules.json": "a43774172aad23652d29ff7d264bd9d1b925e3207a53b692e2a39bd257fcbc6b",
+      "scripts/verify-shared-services.mjs": "f2ff8e886f0b768f04bca8a973b730a9ae6c1c34fbb9eb0ca3ae2d6d777d36f0"
+    },
+    "fingerprint": "f19f8eb77ad5abf6db582b1db49dd0e27e223ea517787d8b32336e6805106e3a"
+  },
+  "finishedAt": "2026-12-03T19:59:28.500Z",
+  "passed": 1,
+  "failed": 0
+}

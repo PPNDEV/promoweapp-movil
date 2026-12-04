@@ -1,0 +1,47 @@
+{
+  "projectId": "demo-promoweapp",
+  "startedAt": "2026-12-03T20:12:47.663Z",
+  "environment": "Local Firebase demo emulators only; no production writes",
+  "checks": [
+    {
+      "name": "privilege changes require callable even from administrator browser",
+      "passed": true,
+      "durationMs": 4974,
+      "directRolePatch": 403,
+      "selfActivationPatch": 403,
+      "directPrivateProfilePatch": 403,
+      "administrativeRoleCallable": 200
+    },
+    {
+      "name": "review status and deletion require callable while administrative moderation remains usable",
+      "passed": true,
+      "durationMs": 4480,
+      "reviewId": "services-rules-mx7zrnvx-review",
+      "directStatusPatch": 403,
+      "directDelete": 403,
+      "administrativeModerationCallable": 200,
+      "approvedPublicRead": 200
+    },
+    {
+      "name": "administrative submission index exists and excludes editor and anonymous readers",
+      "passed": true,
+      "durationMs": 8894,
+      "pendingId": "055adb51846d43207576bd07334cd3ad0b22f5b71ed328aeda2099d002421650",
+      "administratorRead": 200,
+      "editorRead": 403,
+      "anonymousRead": 403,
+      "ownEditorProjectionRead": 200,
+      "resolvedIndexUpdated": true
+    }
+  ],
+  "sourceHashes": {
+    "firestore.rules": "c5e18f93520d70673c63fff01f45e6fea81a413957988dfd50c5d05c911a838f",
+    "database.rules.json": "225695a3188e68ee9aaa1046f77780da5c6908a0f0dea28bcfab1ebe52e4ae73",
+    "functions/src/admin.js": "7ed1cb4e3a18bc142625aea8a5a0885b0430624b5061b31d61d9f60f6616725f",
+    "functions/src/lib/editorialProjection.js": "29c8b80625688366bf66c88fab04ff3b487a04352cb5744cae19bad298396e33",
+    "scripts/verify-service-rule-hardening.mjs": "46935cd9bd04a71209abcfa22d8ec5b761cafd863508eaf138a8e62105de9351"
+  },
+  "finishedAt": "2026-12-03T20:13:06.064Z",
+  "passed": 3,
+  "failed": 0
+}

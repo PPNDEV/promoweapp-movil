@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { signOut } from 'firebase/auth';
 import { ManagementButton, ManagementPage } from '../../components/ManagementControls';
@@ -18,6 +18,8 @@ const tools = [
 export default function AdminDashboardScreen({ navigation }: any) {
   const theme = useAppPalette();
   const styles = useMemo(() => createManagementStyles(theme), [theme]);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   return (
     <ManagementPage styles={styles}>
       {tools.map(({ route, icon, title, description }) => (
@@ -31,8 +33,12 @@ export default function AdminDashboardScreen({ navigation }: any) {
           <Ionicons name="chevron-forward" size={18} color={theme.muted} />
         </Pressable>
       ))}
-      <ManagementButton styles={styles} title="Cerrar sesión" icon="log-out-outline" onPress={() =>
-        void signOut(auth).catch(() => Alert.alert('Sesión', 'No se pudo cerrar la sesión.'))} />
+      <ManagementButton styles={styles} title="Ver portal turístico" icon="globe-outline" onPress={() => navigation.navigate('PublicPortal')} />
+      {!!logoutError && <Text accessibilityRole="alert" style={styles.muted}>{logoutError}</Text>}
+      <ManagementButton styles={styles} title={loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'} busy={loggingOut} icon="log-out-outline" onPress={() => {
+        setLoggingOut(true); setLogoutError('');
+        void signOut(auth).catch(() => setLogoutError('No se pudo cerrar la sesión. Vuelve a intentar.')).finally(() => setLoggingOut(false));
+      }} />
     </ManagementPage>
   );
 }

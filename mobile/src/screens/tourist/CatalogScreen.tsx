@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { usePreferences } from '../../context/PreferencesContext';
@@ -40,6 +40,8 @@ export default function CatalogScreen({ navigation, route }: any) {
   const theme = darkMode ? dark : light;
   const [activeType, setActiveType] = useState<TourismModuleKey | 'todos'>(initialType || 'todos');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [search, activeType]);
 
   const filteredItems = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -107,7 +109,16 @@ export default function CatalogScreen({ navigation, route }: any) {
         </View>
       ) : (
         <FlatList
-          data={filteredItems}
+          data={filteredItems.slice(page * 20, (page + 1) * 20)}
+          ListFooterComponent={filteredItems.length > 20 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, paddingVertical: 16 }}>
+            <TouchableOpacity accessibilityRole="button" disabled={page === 0} onPress={() => setPage((value) => Math.max(0, value - 1))} style={{ minHeight: 44, justifyContent: 'center', opacity: page === 0 ? 0.5 : 1 }}>
+              <Text style={{ color: theme.text }}>Anterior</Text>
+            </TouchableOpacity>
+            <Text style={{ color: theme.muted }}>Página {page + 1} de {Math.ceil(filteredItems.length / 20)}</Text>
+            <TouchableOpacity accessibilityRole="button" disabled={(page + 1) * 20 >= filteredItems.length} onPress={() => setPage((value) => value + 1)} style={{ minHeight: 44, justifyContent: 'center', opacity: (page + 1) * 20 >= filteredItems.length ? 0.5 : 1 }}>
+              <Text style={{ color: theme.text }}>Siguiente</Text>
+            </TouchableOpacity>
+          </View> : undefined}
           keyExtractor={(item) => `${item.type}-${item.id}`}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (

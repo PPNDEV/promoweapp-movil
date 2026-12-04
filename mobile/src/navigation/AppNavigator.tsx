@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import type { Route } from '@react-navigation/native';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -6,6 +6,8 @@ import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { activeHeaderTitle, hasStackHistory } from './headerState';
+import { usePushDestinations } from '../services/push';
+import UnverifiedScreen from '../screens/UnverifiedScreen';
 
 import EditorNavigator from './EditorNavigator';
 import TouristNavigator from './TouristNavigator';
@@ -15,12 +17,19 @@ import AdminNavigator from './AdminNavigator';
 type HeaderDestinations = {
   TouristTabs: { screen: 'Ajustes' };
   AppSettings: undefined;
+  NotificationDestination: { path: string };
 };
 
 export default function AppNavigator() {
   const { user, loading } = useAuth();
   const { darkMode, language } = usePreferences();
   const navigation = useNavigationContainerRef<HeaderDestinations>();
+  const pendingNotification = useRef<string | null>(null);
+  const openNotification = useCallback((path: string) => {
+    if (navigation.isReady()) navigation.navigate('NotificationDestination', { path });
+    else pendingNotification.current = path;
+  }, [navigation]);
+  usePushDestinations(openNotification);
   const [header, setHeader] = useState<{ route?: Route<string>; showBack: boolean }>({ showBack: false });
   const admin = user?.role === 'administrador';
   const editor = user?.role === 'editor';
@@ -29,6 +38,11 @@ export default function AppNavigator() {
   const theme = darkMode ? DarkTheme : DefaultTheme;
 
   const syncHeader = () => {
+    if (pendingNotification.current && navigation.isReady()) {
+      const path = pendingNotification.current;
+      pendingNotification.current = null;
+      navigation.navigate('NotificationDestination', { path });
+    }
     setHeader({ route: navigation.getCurrentRoute(), showBack: hasStackHistory(navigation.getRootState()) });
   };
 
@@ -56,8 +70,8 @@ export default function AppNavigator() {
         <View style={styles.loading}>
           <ActivityIndicator size="large" color="#0891b2" />
         </View>
-      ) : (
-        <NavigationContainer ref={navigation} theme={theme} onReady={syncHeader} onStateChange={syncHeader}>
+      ) : user?.requiresEmailVerification ? <UnverifiedScreen /> : (
+        <NavigationContainer key={`${user?.uid || 'visitor'}:${user?.role || 'visualizador'}`} ref={navigation} theme={theme} onReady={syncHeader} onStateChange={syncHeader}>
           {admin ? <AdminNavigator /> : editor ? <EditorNavigator /> : <TouristNavigator />}
         </NavigationContainer>
       )}

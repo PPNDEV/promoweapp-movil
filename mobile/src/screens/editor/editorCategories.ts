@@ -8,6 +8,7 @@ const moduleByCategory: Record<string, TourismModuleKey> = {
   Actividades: 'actividades',
   Transporte: 'cooperativas',
   Eventos: 'eventos',
+  'Flora y fauna': 'floraFauna',
 };
 
 export function categoryAppearance(category: string) {

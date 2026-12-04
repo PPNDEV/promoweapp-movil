@@ -66,3 +66,7 @@ backups/
 .playwright-cli/
 playwright-report/
 test-results/
+recovery/private/
+.tools/
+**/.secret.local
+**/*.har

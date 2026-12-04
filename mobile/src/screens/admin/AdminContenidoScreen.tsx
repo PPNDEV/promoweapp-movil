@@ -6,13 +6,13 @@ import { createManagementStyles } from '../../components/managementStyles';
 import { useAppPalette } from '../../theme';
 
 const MODULES = [
-  { title: 'Gastronomía', nodeKey: 'gastronomia', desc: 'Restaurantes y huecas', icon: 'restaurant-outline', fields: ['nombre', 'isla', 'platoTipico', 'descripcion', 'ubicacion', 'horario', 'contacto', 'imagen'] },
-  { title: 'Hospedajes', nodeKey: 'hospedajes', desc: 'Hoteles y hostales', icon: 'bed-outline', fields: ['nombre', 'isla', 'ubicacion', 'servicios', 'contacto', 'imagen'] },
+  { title: 'Gastronomía', nodeKey: 'gastronomia', desc: 'Restaurantes y huecas', icon: 'restaurant-outline', fields: ['nombre', 'isla', 'platoTipico', 'ingredientes', 'descripcion', 'ubicacion', 'horario', 'contacto', 'imagen'] },
+  { title: 'Hospedajes', nodeKey: 'hospedajes', desc: 'Hoteles y hostales', icon: 'bed-outline', fields: ['nombre', 'isla', 'ubicacion', 'servicios', 'precio', 'mapsUrl', 'contacto', 'imagen'] },
   { title: 'Actividades', nodeKey: 'actividades', desc: 'Tours y senderos', icon: 'bicycle-outline', fields: ['nombre', 'descripcion', 'isla', 'imagen'] },
   { title: 'Transporte', nodeKey: 'cooperativas', desc: 'Rutas y frecuencias', icon: 'boat-outline', fields: ['cooperativa', 'ruta', 'frecuencia', 'contacto', 'puntoSalida', 'puntoLlegada'] },
   { title: 'Eventos', nodeKey: 'eventos', desc: 'Calendario festivo', icon: 'calendar-outline', fields: ['nombre', 'descripcion', 'fecha', 'hora', 'lugar', 'tipo', 'organizador', 'contacto', 'imagen'] },
   { title: 'Flora y Fauna', nodeKey: 'floraFauna', desc: 'Especies locales', icon: 'leaf-outline', fields: ['nombre', 'nombreCientifico', 'descripcion', 'isla', 'imagen'] },
-  { title: 'Galería', nodeKey: 'galeria', desc: 'Fotos del sitio', icon: 'image-outline', fields: ['titulo', 'descripcion', 'imagen'] },
+  { title: 'Galería', nodeKey: 'galeria', desc: 'Fotos del sitio', icon: 'image-outline', fields: ['titulo', 'descripcion', 'url'] },
 ];
 
 export default function AdminContenidoScreen({ navigation }: any) {

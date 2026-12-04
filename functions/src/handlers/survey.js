@@ -1,15 +1,16 @@
 const crypto = require("crypto");
 const { verifyCaptcha } = require("../lib/captcha");
+const { validateAnonymousSurvey, anonymousSurveyKey, incrementSurveyStats } = require("../lib/anonymousSurvey");
 
 const SURVEY_COLLECTION = "encuestas_satisfaccion";
 const CONTACT_COLLECTION = "surveyContacts";
-const OTP_COLLECTION = "surveyOtpChallenges";
-const OTP_TTL_MS = 10 * 60 * 1000;
+const REGISTERED_STATUSES = new Set(["registrada", "verificada"]);
 const VALID_VISITOR_TYPES = new Set(["nacional", "extranjero"]);
 const VALID_FOUND_INFORMATION = new Set(["si", "parcialmente", "no"]);
 const VALID_ACTIONS = new Set([
   "legacy_submit",
   "submit",
+  "submit_anonymous",
   "send_otp",
   "verify_otp",
 ]);
@@ -54,21 +55,7 @@ function buildHash(value, secret) {
     };
   }
 
-  return {
-    hash: crypto.createHash("sha256").update(normalized).digest("hex"),
-    algo: "sha256",
-  };
-}
-
-function hashOtp({ otp, contactHash, secret }) {
-  return crypto
-    .createHash("sha256")
-    .update(`${otp}:${contactHash}:${secret || "survey-otp"}`)
-    .digest("hex");
-}
-
-function generateOtp() {
-  return String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+  return { hash: null, algo: null };
 }
 
 function createSurveyHandler({
@@ -81,7 +68,9 @@ function createSurveyHandler({
   httpUtils,
   allowedOrigins,
   captcha,
+  anonymousCaptcha,
   ipHashSecret,
+  verifyCaptchaFn = verifyCaptcha,
 }) {
   const {
     getClientIp,
@@ -94,6 +83,13 @@ function createSurveyHandler({
   } = httpUtils;
 
   function normalizeSurveyPayload(body = {}) {
+    if (!httpUtils.hasValidTextFields(body, {
+      cedula: 30, nombre: 120, country: 80, province: 80, city: 80,
+      visitor_type: 20, found_information: 20, comment: 700,
+      email: 160, phone: 40, session_id: 80,
+    }) || ["usability_rating", "design_rating", "information_rating"].some(
+      (field) => !["number", "string"].includes(typeof body[field]),
+    )) return { ok: false, error: "invalid-survey" };
     const cedula = normalizeCedula(normalizeText(body.cedula, 30));
     const nombre = normalizeText(body.nombre, 120);
     const country = normalizeText(body.country, 80);
@@ -140,7 +136,6 @@ function createSurveyHandler({
       survey: {
         session_id: sessionId,
         nombre,
-        cedula,
         country,
         province,
         visitor_type: visitorType,
@@ -156,221 +151,6 @@ function createSurveyHandler({
     };
   }
 
-  async function handleSendOtp({ request, response, requestId, ip }) {
-    const payload = normalizeSurveyPayload(request.body);
-    if (!payload.ok) {
-      response.status(400).json({ ok: false, error: payload.error });
-      return;
-    }
-
-    const contactHash = buildHash(`cedula:${payload.cedula}`, ipHashSecret);
-
-    if (!contactHash.hash) {
-      response.status(500).json({ ok: false, error: "hash-unavailable" });
-      return;
-    }
-
-    const contactRef = db.collection(CONTACT_COLLECTION).doc(contactHash.hash);
-    const contactSnapshot = await contactRef.get();
-    if (contactSnapshot.exists && contactSnapshot.data()?.status === "verificada") {
-      response.status(409).json({
-        ok: false,
-        state: "duplicada",
-        status: "duplicada",
-        error: "duplicate-response",
-      });
-      return;
-    }
-
-    const otp = generateOtp();
-    const challengeRef = db.collection(OTP_COLLECTION).doc();
-    const expiresAtMillis = Date.now() + OTP_TTL_MS;
-
-    await challengeRef.set({
-      ...payload.survey,
-      contact_hash: contactHash.hash,
-      contact_hash_algo: contactHash.algo,
-      otp_hash: hashOtp({ otp, contactHash: contactHash.hash, secret: ipHashSecret }),
-      otp_verified: false,
-      attempts: 0,
-      status: "pendiente",
-      created_at: FieldValue.serverTimestamp(),
-      expires_at_millis: expiresAtMillis,
-      requestId,
-    });
-
-    await contactRef.set(
-      {
-        contact_hash: contactHash.hash,
-        contact_hash_algo: contactHash.algo,
-        verification_method: "cedula",
-        status: "pendiente",
-        updated_at: FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
-
-    const debugOtp =
-      process.env.SURVEY_OTP_DEBUG === "true" ||
-      process.env.NODE_ENV === "development"
-        ? otp
-        : undefined;
-
-    logger.info("survey otp generated", {
-      requestId,
-      challengeId: challengeRef.id,
-      deliveryConfigured: false,
-    });
-
-    response.status(200).json({
-      ok: true,
-      state: "codigo_enviado",
-      challengeId: challengeRef.id,
-      expiresInSeconds: Math.round(OTP_TTL_MS / 1000),
-      deliveryConfigured: false,
-      ...(debugOtp ? { debugOtp } : {}),
-    });
-  }
-
-  async function handleVerifyOtp({ request, response, requestId }) {
-    const challengeId = normalizeText(request.body?.challenge_id, 120);
-    const otp = normalizeText(request.body?.otp, 6);
-
-    if (!challengeId || !/^\d{6}$/.test(otp)) {
-      response.status(400).json({ ok: false, error: "invalid-otp" });
-      return;
-    }
-
-    const challengeRef = db.collection(OTP_COLLECTION).doc(challengeId);
-
-    try {
-      const result = await db.runTransaction(async (transaction) => {
-        const challengeSnapshot = await transaction.get(challengeRef);
-        if (!challengeSnapshot.exists) {
-          return { status: 404, body: { ok: false, error: "otp-not-found" } };
-        }
-
-        const challenge = challengeSnapshot.data();
-        if (challenge.status !== "pendiente" || challenge.otp_verified === true) {
-          return { status: 400, body: { ok: false, error: "otp-not-pending" } };
-        }
-
-        if (Date.now() > Number(challenge.expires_at_millis || 0)) {
-          transaction.update(challengeRef, {
-            status: "invalida",
-            updated_at: FieldValue.serverTimestamp(),
-          });
-          return { status: 400, body: { ok: false, status: "invalida", error: "otp-expired" } };
-        }
-
-        const attempts = Number(challenge.attempts || 0);
-        const expectedHash = hashOtp({
-          otp,
-          contactHash: challenge.contact_hash,
-          secret: ipHashSecret,
-        });
-
-        if (expectedHash !== challenge.otp_hash) {
-          const nextAttempts = attempts + 1;
-          transaction.update(challengeRef, {
-            attempts: nextAttempts,
-            status: nextAttempts >= 5 ? "invalida" : "pendiente",
-            updated_at: FieldValue.serverTimestamp(),
-          });
-          return {
-            status: 400,
-            body: {
-              ok: false,
-              status: nextAttempts >= 5 ? "invalida" : "pendiente",
-              error: "otp-invalid",
-            },
-          };
-        }
-
-        const contactRef = db.collection(CONTACT_COLLECTION).doc(challenge.contact_hash);
-        const contactSnapshot = await transaction.get(contactRef);
-        if (contactSnapshot.exists && contactSnapshot.data()?.status === "verificada") {
-          transaction.update(challengeRef, {
-            status: "duplicada",
-            otp_verified: false,
-            updated_at: FieldValue.serverTimestamp(),
-          });
-          return {
-            status: 409,
-            body: {
-              ok: false,
-              status: "duplicada",
-              state: "duplicada",
-              error: "duplicate-response",
-            },
-          };
-        }
-
-        const responseRef = db.collection(SURVEY_COLLECTION).doc();
-        const surveyResponse = {
-          session_id: challenge.session_id || "",
-          nombre: challenge.nombre || "",
-          cedula: challenge.cedula || "",
-          country: challenge.country,
-          province: challenge.province || "",
-          visitor_type: challenge.visitor_type,
-          usability_rating: challenge.usability_rating,
-          design_rating: challenge.design_rating,
-          information_rating: challenge.information_rating,
-          found_information: challenge.found_information,
-          comment: challenge.comment || "",
-          email: challenge.email || "",
-          phone: challenge.phone || "",
-          contact_hash: challenge.contact_hash,
-          contact_hash_algo: challenge.contact_hash_algo,
-          otp_verified: true,
-          status: "verificada",
-          created_at: FieldValue.serverTimestamp(),
-          fecha: FieldValue.serverTimestamp(),
-          requestId,
-          puntuacion: Math.round(
-            (Number(challenge.usability_rating) +
-              Number(challenge.design_rating) +
-              Number(challenge.information_rating)) /
-              3,
-          ),
-          comentarios: challenge.comment || "",
-        };
-
-        transaction.set(responseRef, surveyResponse);
-        transaction.set(
-          contactRef,
-          {
-            contact_hash: challenge.contact_hash,
-            contact_hash_algo: challenge.contact_hash_algo,
-            verification_method: "cedula",
-            status: "verificada",
-            response_id: responseRef.id,
-            verified_at: FieldValue.serverTimestamp(),
-            updated_at: FieldValue.serverTimestamp(),
-          },
-          { merge: true },
-        );
-        transaction.update(challengeRef, {
-          status: "verificada",
-          otp_verified: true,
-          response_id: responseRef.id,
-          updated_at: FieldValue.serverTimestamp(),
-        });
-
-        return {
-          status: 200,
-          body: { ok: true, status: "verificada", state: "registrada" },
-        };
-      });
-
-      response.status(result.status).json(result.body);
-    } catch (error) {
-      logger.error("verifySurveyOtp error", { error, requestId });
-      response.status(500).json({ ok: false, error: "internal" });
-    }
-  }
-
   async function handleDirectSubmit({ request, response, requestId }) {
     const payload = normalizeSurveyPayload(request.body);
     if (!payload.ok) {
@@ -381,7 +161,7 @@ function createSurveyHandler({
     const contactHash = buildHash(`cedula:${payload.cedula}`, ipHashSecret);
 
     if (!contactHash.hash) {
-      response.status(500).json({ ok: false, error: "hash-unavailable" });
+      response.status(503).json({ ok: false, error: "survey-not-configured" });
       return;
     }
 
@@ -392,7 +172,7 @@ function createSurveyHandler({
         const contactSnapshot = await transaction.get(contactRef);
         if (
           contactSnapshot.exists &&
-          contactSnapshot.data()?.status === "verificada"
+          REGISTERED_STATUSES.has(contactSnapshot.data()?.status)
         ) {
           return {
             status: 409,
@@ -409,7 +189,6 @@ function createSurveyHandler({
         const surveyResponse = {
           session_id: payload.survey.session_id || "",
           nombre: payload.survey.nombre,
-          cedula: payload.survey.cedula,
           country: payload.survey.country,
           province: payload.survey.province,
           visitor_type: payload.survey.visitor_type,
@@ -423,7 +202,7 @@ function createSurveyHandler({
           contact_hash: contactHash.hash,
           contact_hash_algo: contactHash.algo,
           otp_verified: false,
-          status: "verificada",
+          status: "registrada",
           created_at: FieldValue.serverTimestamp(),
           fecha: FieldValue.serverTimestamp(),
           requestId,
@@ -442,8 +221,8 @@ function createSurveyHandler({
           {
             contact_hash: contactHash.hash,
             contact_hash_algo: contactHash.algo,
-            verification_method: "cedula",
-            status: "verificada",
+            verification_method: "cedula_declarada",
+            status: "registrada",
             response_id: responseRef.id,
             verified_at: FieldValue.serverTimestamp(),
             updated_at: FieldValue.serverTimestamp(),
@@ -453,15 +232,50 @@ function createSurveyHandler({
 
         return {
           status: 200,
-          body: { ok: true, status: "verificada", state: "registrada" },
+          body: { ok: true, status: "registrada", state: "registrada" },
         };
       });
 
       logger.info("survey stored direct", { requestId });
       response.status(result.status).json(result.body);
     } catch (error) {
-      logger.error("submitSurveyDirect error", { error, requestId });
+      logger.error("submitSurveyDirect error", { code: "survey-write-failed", requestId });
       response.status(500).json({ ok: false, error: "internal" });
+    }
+  }
+
+  async function handleAnonymousSubmit({ request, response, requestId }) {
+    const payload = validateAnonymousSurvey(request.body);
+    if (!payload.ok) return response.status(400).json({ ok: false, error: payload.error, requestId });
+    const dedupId = anonymousSurveyKey(payload.surveyId, request.body.installationId, ipHashSecret);
+    if (!dedupId) return response.status(503).json({ ok: false, error: "survey-not-configured", requestId });
+    const dedupRef = db.collection("surveyDedup").doc(dedupId);
+    const statsRef = db.collection("surveyStatistics").doc(payload.surveyId);
+    const responseRef = db.collection(SURVEY_COLLECTION).doc();
+    try {
+      const result = await db.runTransaction(async transaction => {
+        const dedup = await transaction.get(dedupRef);
+        if (dedup.exists) return { duplicate: true };
+        const stats = await transaction.get(statsRef);
+        transaction.set(responseRef, {
+          schemaVersion: 2, surveyId: payload.surveyId, answers: payload.answers,
+          locale: payload.locale, status: "registrada",
+          usability_rating: payload.answers.usability, design_rating: payload.answers.design,
+          information_rating: payload.answers.information, found_information: payload.answers.foundInformation,
+          puntuacion: Math.round((payload.answers.usability + payload.answers.design + payload.answers.information) / 3),
+          created_at: FieldValue.serverTimestamp(), fecha: FieldValue.serverTimestamp(), requestId,
+        });
+        transaction.set(dedupRef, { surveyId: payload.surveyId, responseId: responseRef.id, createdAt: FieldValue.serverTimestamp() });
+        transaction.set(statsRef, { ...incrementSurveyStats(stats.exists ? stats.data() : {}, payload.answers),
+          surveyId: payload.surveyId, updatedAt: FieldValue.serverTimestamp() });
+        return { duplicate: false };
+      });
+      if (result.duplicate) return response.status(409).json({ ok: false, error: "duplicate-response", status: "duplicada", requestId });
+      logger.info("survey stored anonymous", { requestId, code: "survey-stored", surveyId: payload.surveyId });
+      return response.status(200).json({ ok: true, status: "registrada", state: "registrada", surveyId: payload.surveyId, responseId: responseRef.id, requestId });
+    } catch {
+      logger.error("anonymous survey failed", { requestId, code: "survey-write-failed" });
+      return response.status(500).json({ ok: false, error: "internal", requestId });
     }
   }
 
@@ -488,7 +302,7 @@ function createSurveyHandler({
 
     const origin = String(request.get("origin") || "");
     if (!isOriginAllowed(origin, allowedOrigins)) {
-      logger.warn("survey origin blocked", { origin, requestId });
+      logger.warn("survey origin blocked", { code: "origin-not-allowed", requestId });
       response.status(403).json({ ok: false, error: "origin-not-allowed" });
       return;
     }
@@ -508,7 +322,14 @@ function createSurveyHandler({
     const action = normalizeText(request.body?.action, 40) || "legacy_submit";
     const puntuacion = Number(request.body?.puntuacion);
     const comentarios = normalizeText(request.body?.comentarios, 1000);
-    const captchaToken = normalizeText(request.body?.captchaToken, 2000);
+    const captchaToken = normalizeText(request.body?.captchaToken, 4096);
+
+    if (!httpUtils.hasValidTextFields(request.body, {
+      action: 40, comentarios: 1000, captchaToken: 4096,
+    })) {
+      response.status(400).json({ ok: false, error: "invalid-payload" });
+      return;
+    }
 
     if (!VALID_ACTIONS.has(action)) {
       response.status(400).json({ ok: false, error: "invalid-action" });
@@ -517,24 +338,41 @@ function createSurveyHandler({
 
     if (
       action === "legacy_submit" &&
-      (!Number.isFinite(puntuacion) || puntuacion < 1 || puntuacion > 5)
+      (!["number", "string"].includes(typeof request.body?.puntuacion)
+        || !Number.isInteger(puntuacion) || puntuacion < 1 || puntuacion > 5)
     ) {
       response.status(400).json({ ok: false, error: "invalid-score" });
       return;
     }
 
-    const captchaSecret = captcha?.secret;
+    if (action === "send_otp" || action === "verify_otp") {
+      response.status(503).json({ ok: false, error: "otp-not-configured" });
+      return;
+    }
+
+    const activeCaptcha = action === "submit_anonymous" ? anonymousCaptcha : captcha;
+    // The new privacy contract requires a scored challenge. Legacy forms retain
+    // their existing provider; the demo-only provider cannot run in production.
+    if (action === "submit_anonymous" && !["recaptchav3", "emulator"].includes(activeCaptcha?.provider)) {
+      return response.status(503).json({ ok: false, error: "survey-antibot-not-configured", requestId });
+    }
+    const captchaSecret = activeCaptcha?.secret;
+    if (!captchaSecret) {
+      response.status(503).json({ ok: false, error: "configuration-error" });
+      return;
+    }
     if (captchaSecret) {
-      if (action === "send_otp" || action === "verify_otp") {
-        logger.info("survey otp captcha skipped", { requestId, action });
-      } else if (!captchaToken) {
+      if (!captchaToken) {
         response.status(400).json({ ok: false, error: "captcha-required" });
         return;
       } else {
-        const captchaResult = await verifyCaptcha({
+        const captchaResult = await verifyCaptchaFn({
           token: captchaToken,
           secret: captchaSecret,
-          provider: captcha?.provider,
+          provider: activeCaptcha?.provider,
+          expectedAction: action === "submit_anonymous" ? "survey_submit" : undefined,
+          allowedHostnames: activeCaptcha?.allowedHostnames,
+          minimumScore: 0.5,
           remoteip: ip,
           logger,
         });
@@ -549,23 +387,12 @@ function createSurveyHandler({
       }
     }
 
+    if (action === "submit_anonymous") {
+      await handleAnonymousSubmit({ request, response, requestId });
+      return;
+    }
     if (action === "submit") {
       await handleDirectSubmit({ request, response, requestId });
-      return;
-    }
-
-    if (action === "send_otp") {
-      try {
-        await handleSendOtp({ request, response, requestId, ip });
-      } catch (error) {
-        logger.error("sendSurveyOtp error", { error, requestId });
-        response.status(500).json({ ok: false, error: "internal" });
-      }
-      return;
-    }
-
-    if (action === "verify_otp") {
-      await handleVerifyOtp({ request, response, requestId });
       return;
     }
 
@@ -583,7 +410,7 @@ function createSurveyHandler({
       logger.info("survey stored", { requestId });
       response.status(200).json({ ok: true });
     } catch (error) {
-      logger.error("submitSurvey error", { error, requestId });
+      logger.error("submitSurvey error", { code: "survey-write-failed", requestId });
       response.status(500).json({ ok: false, error: "internal" });
     }
   };

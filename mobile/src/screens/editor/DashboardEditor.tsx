@@ -5,13 +5,15 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import NetInfo from '@react-native-community/netinfo';
 import { signOut } from 'firebase/auth';
-import { auth } from '../../services/firebase';
+import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { auth, db } from '../../services/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { callBackend } from '../../services/backend';
 import { getLocalDrafts, syncAllDrafts, listingNodes, DraftPost, Submission } from '../../services/offlineSync';
 import { useAppPalette } from '../../theme';
 import { categories, categoryAppearance } from './editorCategories';
 import { createManagementStyles } from '../../components/managementStyles';
+import { editorialErrorMessage } from '../../services/editorialQueue';
 
 const statusLabels: Record<Submission['estado'], string> = {
   pendiente: 'En revisión',
@@ -29,6 +31,8 @@ export default function DashboardEditor({ navigation }: any) {
   const [message, setMessage] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [status, setStatus] = useState('');
+  const [cursor, setCursor] = useState<string | null>(null);
 
   const refresh = useCallback(async (sync = false) => {
     if (!uid) return;
@@ -38,20 +42,23 @@ export default function DashboardEditor({ navigation }: any) {
         if (count) setMessage(count === 1 ? 'Se sincronizó 1 publicación.' : `Se sincronizaron ${count} publicaciones.`);
       }
       setDrafts(await getLocalDrafts(uid));
-      const result = await callBackend<{ submissions: Submission[] }>('editorListSubmissions');
+      const result = await callBackend<{ submissions: Submission[]; nextCursor?: string }>('editorListSubmissions', { ...(status ? { estado: status } : {}), limit: 20 });
       setSubmissions(result.submissions);
-    } catch {
+      setCursor(result.nextCursor || null);
+    } catch (error) {
       setDrafts(await getLocalDrafts(uid).catch(() => []));
-      setMessage('No se pudo conectar con el servidor. Tus borradores siguen guardados.');
+      setMessage(editorialErrorMessage(error));
     } finally {
       setLoaded(true);
     }
-  }, [uid]);
+  }, [uid, status]);
 
   useFocusEffect(useCallback(() => {
     void refresh();
-    const timer = setInterval(() => void refresh(), 15000);
-    return () => clearInterval(timer);
+    if (!uid) return;
+    // Server-owned projection wakes the same filtered callable query in real time.
+    return onSnapshot(query(collection(db, 'editorSubmissions', uid, 'submissions'), orderBy('createdAt', 'desc'), limit(20)),
+      () => void refresh(), () => setMessage('No se pudo actualizar el historial en tiempo real. Usa Sincronizar ahora para reintentar.'));
   }, [refresh]));
 
   useEffect(() => NetInfo.addEventListener((state) => {
@@ -66,6 +73,17 @@ export default function DashboardEditor({ navigation }: any) {
     } finally {
       setSyncing(false);
     }
+  };
+
+  const loadMore = async () => {
+    if (!cursor || syncing) return;
+    setSyncing(true);
+    try {
+      const result = await callBackend<{ submissions: Submission[]; nextCursor?: string }>('editorListSubmissions', { ...(status ? { estado: status } : {}), limit: 20, cursor });
+      setSubmissions((previous) => [...previous, ...result.submissions.filter((item) => !previous.some(({ id }) => id === item.id))]);
+      setCursor(result.nextCursor || null);
+    } catch (error) { setMessage(editorialErrorMessage(error)); }
+    finally { setSyncing(false); }
   };
 
   return (
@@ -91,6 +109,10 @@ export default function DashboardEditor({ navigation }: any) {
           <Text style={styles.buttonText}>{syncing ? 'Sincronizando…' : 'Sincronizar ahora'}</Text>
         </Pressable>
         {!!message && <Text accessibilityLiveRegion="polite" style={styles.muted}>{message}</Text>}
+        <Pressable accessibilityRole="button" style={[styles.button, styles.secondary]} onPress={() => navigation.navigate('PublicPortal')}>
+          <Ionicons name="globe-outline" size={19} color={theme.accent} />
+          <Text style={styles.buttonText}>Ver portal turístico</Text>
+        </Pressable>
       </View>
 
       {drafts.length > 0 && (
@@ -105,13 +127,26 @@ export default function DashboardEditor({ navigation }: any) {
                     {String(item.payload.nombre || item.payload.cooperativa || 'Borrador')}
                   </Text>
                   <Text style={styles.muted}>{item.category} · {item.status === 'pending' ? 'Pendiente de sincronización' : 'Borrador'}</Text>
+                  {!!item.failureCode && <Text style={styles.muted}>Requiere corrección antes de enviar.</Text>}
                 </View>
               </View>
+              {item.status === 'draft' && <Pressable accessibilityRole="button" style={[styles.button, styles.secondary]}
+                onPress={() => navigation.navigate('CreateContentScreen', { draft: item })}>
+                <Text style={styles.buttonText}>Continuar borrador</Text>
+              </Pressable>}
             </View>
           ))}
         </View>
       )}
 
+      <View style={layout.options} accessibilityRole="radiogroup" accessibilityLabel="Filtrar historial por estado">
+        {[['', 'Todas'], ['pendiente', 'En revisión'], ['aprobado', 'Aprobadas'], ['rechazado', 'Rechazadas']].map(([value, label]) => (
+          <Pressable key={value} accessibilityRole="radio" aria-checked={status === value} onPress={() => setStatus(value)}
+            style={[styles.button, status === value ? styles.primary : styles.secondary]}>
+            <Text style={[styles.buttonText, status === value && styles.primaryText]}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
       {submissions.length > 0 && (
         <View style={layout.section}>
           <Text accessibilityRole="header" style={styles.heading}>Historial de publicaciones</Text>
@@ -138,6 +173,7 @@ export default function DashboardEditor({ navigation }: any) {
                   <Text style={[layout.category, { color: theme.text }]}>{statusLabels[item.estado] ?? item.estado}</Text>
                 </View>
                 {!!item.reason && <Text style={styles.muted}>{item.reason}</Text>}
+                <Text selectable style={styles.muted}>Revisión: {item.pendingId || item.id}</Text>
                 {!!category && item.estado !== 'pendiente' && (
                   <Pressable accessibilityRole="button" accessibilityLabel="Editar publicación"
                     style={({ pressed }) => [styles.button, styles.secondary, pressed && styles.pressed]}
@@ -151,6 +187,9 @@ export default function DashboardEditor({ navigation }: any) {
           })}
         </View>
       )}
+      {!!cursor && <Pressable accessibilityRole="button" disabled={syncing} style={[styles.button, styles.secondary]} onPress={() => void loadMore()}>
+        <Text style={styles.buttonText}>{syncing ? 'Cargando…' : 'Cargar más publicaciones'}</Text>
+      </Pressable>}
       {!loaded && <ActivityIndicator color={theme.accent} accessibilityLabel="Cargando publicaciones" />}
       {loaded && !drafts.length && !submissions.length && (
         <View style={[styles.card, layout.empty]}>
@@ -172,6 +211,7 @@ const layout = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   grow: { flex: 1, gap: 4 },
   section: { gap: 10 },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   itemTitle: { fontSize: 17, fontWeight: '900' },
   category: { fontSize: 13, fontWeight: '800' },
   badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },

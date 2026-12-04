@@ -29,8 +29,7 @@ export default function AdminMensajesScreen() {
       setMessages(msgs);
       setError('');
       setLoading(false);
-    }, (error) => {
-      console.warn("Error fetching messages:", error);
+    }, () => {
       setError('No se pudieron cargar los mensajes.');
       setLoading(false);
     });

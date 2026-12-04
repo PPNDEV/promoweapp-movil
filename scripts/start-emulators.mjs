@@ -1,0 +1,31 @@
+import path from "node:path";
+import fs from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const javaRoot = path.join(root, ".tools", "java21");
+const javaBinary = process.platform === "win32" ? "java.exe" : "java";
+const javaDir = fs.existsSync(javaRoot) ? fs.readdirSync(javaRoot).find(name => fs.existsSync(path.join(javaRoot, name, "bin", javaBinary))) : null;
+const javaHome = process.env.JAVA_HOME || (javaDir ? path.join(javaRoot, javaDir) : null);
+const javaCommand = javaHome ? path.join(javaHome, "bin", javaBinary) : javaBinary;
+const javaCheck = spawnSync(javaCommand, ["-version"], { encoding: "utf8", windowsHide: true });
+const javaVersion = /version "(\d+)/.exec(`${javaCheck.stderr || ""} ${javaCheck.stdout || ""}`)?.[1];
+if (javaCheck.status !== 0 || Number(javaVersion) < 21) throw new Error("Los emuladores requieren Java 21 o posterior en JAVA_HOME o PATH.");
+const require = createRequire(import.meta.url);
+let localCli;
+try { localCli = require.resolve("firebase-tools/lib/bin/firebase.js"); } catch { /* An explicit or cached CLI can be used. */ }
+const npmCache = process.env.npm_config_cache || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "npm-cache") : null);
+const npxRoot = npmCache ? path.join(npmCache, "_npx") : null;
+const cachedCli = npxRoot && fs.existsSync(npxRoot) ? fs.readdirSync(npxRoot).map(name => path.join(npxRoot, name, "node_modules/firebase-tools/lib/bin/firebase.js")).find(value => fs.existsSync(value)) : null;
+const cli = [process.env.FIREBASE_TOOLS_PATH, localCli, cachedCli].find(value => value && fs.existsSync(value));
+if (!cli) throw new Error("Instala firebase-tools o indica FIREBASE_TOOLS_PATH con la ruta de firebase.js.");
+const processEnv = { ...process.env, ...(javaHome ? { JAVA_HOME: javaHome, PATH: path.join(javaHome, "bin") + path.delimiter + process.env.PATH } : {}) };
+if (process.argv.includes("--check")) { console.log(JSON.stringify({ project: "demo-promoweapp", javaMajor: Number(javaVersion), firebaseCliFound: true })); process.exit(0); }
+const logPath = path.join(root, "recovery/private/emulators.log");
+fs.mkdirSync(path.dirname(logPath), { recursive: true });
+const log = fs.openSync(logPath, "a");
+console.log("Starting local Firebase emulators for demo-promoweapp. Log: recovery/private/emulators.log");
+const child = spawn(process.execPath, [cli, "emulators:start", "--config", "firebase.emulators.json", "--project", "demo-promoweapp", "--only", "auth,functions,firestore,database,storage", "--non-interactive", "--debug"], { cwd: root, env: processEnv, stdio: ["ignore", log, log], windowsHide: true });
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
+child.on("exit", code => process.exit(code ?? 1));

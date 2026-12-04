@@ -31,7 +31,10 @@ export function usePreferences() {
 export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [darkMode, setDarkModeState] = useState(false);
   const [notificationsEnabled, setNotificationsEnabledState] = useState(false);
-  const [language, setLanguageState] = useState<LanguageCode>('es');
+  const [language, setLanguageState] = useState<LanguageCode>(() => {
+    const deviceLanguage = i18n.language?.split('-')[0];
+    return deviceLanguage === 'en' || deviceLanguage === 'pt' ? deviceLanguage : 'es';
+  });
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {

@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-03T20:39:42.794Z",
+  "stagedFiles": 331,
+  "textFiles": 288,
+  "secretSignatureViolations": [],
+  "stagedBytesDifferentFromTestedWorkingTree": [],
+  "unresolvedRelativeDocLinks": [],
+  "scope": "Changed and new staged files; signature scan does not replace a full security audit.",
+  "diffWhitespaceCheck": {
+    "authoredFiles": "passed",
+    "excluded": "Recovered third-party vendor bundles preserve original whitespace; not rewritten."
+  },
+  "productionWrites": false
+}

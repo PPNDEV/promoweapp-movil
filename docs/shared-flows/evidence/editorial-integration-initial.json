@@ -1,0 +1,151 @@
+{
+  "projectId": "demo-promoweapp",
+  "region": "us-central1",
+  "databaseNamespace": "demo-promoweapp-default-rtdb",
+  "environment": "Firebase local emulators",
+  "startedAt": "2026-12-03T19:52:05.303Z",
+  "node": "v22.23.5",
+  "datasetPrefix": "shared-editorial-mx7z119z",
+  "sourceHashes": {
+    "functions/src/admin.js": "cc3373fed574276f0c72d94edb6d4d77c78c4e930e4dabd324be35c80c980e8d",
+    "functions/src/lib/editorialSubmissions.js": "70ada889a520a0416d417beafec9c6beeeef846f92fe7a67e0ad771eb6d6c622",
+    "functions/src/lib/publicationHistory.js": "b13c6c843e927be3ae7f6eb6e5d91ce33e24b9f3e5557ab208971638607e6ff9",
+    "functions/src/editorialProjection.js": "9d6bece3d0ccc1b468b7519c634af6407512ceb38c7879ce6744df8cbe09c605",
+    "database.rules.json": "a43774172aad23652d29ff7d264bd9d1b925e3207a53b692e2a39bd257fcbc6b",
+    "firestore.rules": "4f276d998f6a9506fb4da61918cd82e9b315ed58dfdd2bd4f3a8b7bb379cc9be",
+    "storage.rules": "62b0cba2b9dcc04343e3018594f6976a7aa46684593f902ced345bd92e2ccd60"
+  },
+  "scope": "Real Firebase emulators and client-compatible HTTP payloads; SDK listeners for queue/projection, REST role enforcement. No installed Android/iOS UI or production writes.",
+  "thresholds": {
+    "inboxMs": 2000,
+    "publishedMs": 3000
+  },
+  "checks": [
+    {
+      "name": "storage-authorized-photo-and-owner-isolation",
+      "passed": true,
+      "elapsedMs": 366,
+      "successfulUploads": 2,
+      "bytesEach": 68,
+      "foreignOwner": 403,
+      "inactive": 403
+    },
+    {
+      "name": "web-approved-cross-client-contract",
+      "passed": false,
+      "elapsedMs": 6818,
+      "error": "Warm emulator queue exceeded 2 seconds"
+    },
+    {
+      "name": "mobile-rejected-cross-client-contract",
+      "passed": true,
+      "elapsedMs": 2280,
+      "sourceClientContract": "mobile",
+      "moderatorClientContract": "web",
+      "pendingId": "fc5a46d8e75b8aee571605dc2ba95304a38b45218eee9213a2392a395b918711",
+      "targetId": "shared-editorial-mx7z119z-mobile-rejected",
+      "withPhoto": false,
+      "webInboxMs": 41,
+      "mobileInboxMs": 41,
+      "ownerProjectionMs": 152,
+      "estado": "rechazado",
+      "onePendingBeforeDecision": true,
+      "sameReceiptAfterLostResponse": true
+    },
+    {
+      "name": "web-rejected-cross-client-contract",
+      "passed": true,
+      "elapsedMs": 300,
+      "sourceClientContract": "web",
+      "moderatorClientContract": "mobile",
+      "pendingId": "1bcc06518094d9834eb0f91287f300500da7c9588a208956617601e4dd36a7a1",
+      "targetId": "shared-editorial-mx7z119z-web-rejected",
+      "withPhoto": false,
+      "webInboxMs": 31,
+      "mobileInboxMs": 31,
+      "ownerProjectionMs": 81,
+      "estado": "rechazado",
+      "onePendingBeforeDecision": true,
+      "sameReceiptAfterLostResponse": true
+    },
+    {
+      "name": "mobile-approved-cross-client-contract",
+      "passed": true,
+      "elapsedMs": 265,
+      "sourceClientContract": "mobile",
+      "moderatorClientContract": "web",
+      "pendingId": "10dce7eedccd42535795bfe4fc4ab8f19e9503a4e37d80d63236669e797ec1c2",
+      "targetId": "shared-editorial-mx7z119z-mobile-approved",
+      "withPhoto": true,
+      "webInboxMs": 33,
+      "mobileInboxMs": 33,
+      "ownerProjectionMs": 62,
+      "estado": "aprobado",
+      "onePendingBeforeDecision": true,
+      "sameReceiptAfterLostResponse": true
+    },
+    {
+      "name": "concurrent-decisions-and-double-click",
+      "passed": true,
+      "elapsedMs": 1830,
+      "statuses": [
+        200,
+        200,
+        400
+      ],
+      "durableDecision": "aprobado",
+      "publicHistoryEntries": 1,
+      "decisionEvents": 1
+    },
+    {
+      "name": "approved-edit-keeps-public-version-reject-and-resubmit",
+      "passed": true,
+      "elapsedMs": 2302,
+      "targetId": "shared-editorial-mx7z119z-web-approved",
+      "preservedBeforeDecision": true,
+      "preservedAfterRejection": true,
+      "resubmissionApproved": true,
+      "stablePublicId": true
+    },
+    {
+      "name": "owner-role-and-state-permissions",
+      "passed": true,
+      "elapsedMs": 2183,
+      "anonymous": 401,
+      "viewer": 403,
+      "inactive": 403,
+      "otherOwnerMutation": 403,
+      "otherOwnerReceipt": 404,
+      "editorPublicDeletion": 403,
+      "rejectionHistoryPrivate": true
+    },
+    {
+      "name": "rtdb-and-firestore-rules-with-real-id-tokens",
+      "passed": true,
+      "elapsedMs": 290,
+      "queueVerifiedAdminOnly": true,
+      "canonicalReceiptsClientDenied": true,
+      "firestoreOwnerRead": 200,
+      "otherOwnerAndInactiveDenied": true
+    }
+  ],
+  "pendingDeviceAcceptance": [
+    "Installed Android and iOS end-to-end UI",
+    "Physical offline/reconnection and process termination",
+    "Production deployed-version incident confirmation"
+  ],
+  "sourceHashesAtEnd": {
+    "functions/src/admin.js": "cc3373fed574276f0c72d94edb6d4d77c78c4e930e4dabd324be35c80c980e8d",
+    "functions/src/lib/editorialSubmissions.js": "70ada889a520a0416d417beafec9c6beeeef846f92fe7a67e0ad771eb6d6c622",
+    "functions/src/lib/publicationHistory.js": "b13c6c843e927be3ae7f6eb6e5d91ce33e24b9f3e5557ab208971638607e6ff9",
+    "functions/src/editorialProjection.js": "9d6bece3d0ccc1b468b7519c634af6407512ceb38c7879ce6744df8cbe09c605",
+    "database.rules.json": "a43774172aad23652d29ff7d264bd9d1b925e3207a53b692e2a39bd257fcbc6b",
+    "firestore.rules": "4f276d998f6a9506fb4da61918cd82e9b315ed58dfdd2bd4f3a8b7bb379cc9be",
+    "storage.rules": "62b0cba2b9dcc04343e3018594f6976a7aa46684593f902ced345bd92e2ccd60"
+  },
+  "sourceChangedDuringRun": false,
+  "completedAt": "2026-12-03T19:52:26.485Z",
+  "passed": 8,
+  "failed": 1,
+  "fixturesRetained": "Only uniquely prefixed fictitious content, receipts and audit events remain for inspection; no shared content was reset."
+}

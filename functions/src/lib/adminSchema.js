@@ -37,6 +37,7 @@ const NODE_FIELDS = {
   gastronomia: [
     ...COMMON_FIELDS,
     "platoTipico",
+    "ingredientes",
     "categoria",
     "horario",
     "precio",
@@ -46,6 +47,7 @@ const NODE_FIELDS = {
     "servicios",
     "categoria",
     "precio",
+    "mapsUrl",
     "horario",
   ],
   eventos: [
@@ -57,7 +59,7 @@ const NODE_FIELDS = {
     "hora",
     "organizador",
   ],
-  floraFauna: [...COMMON_FIELDS, "tipo", "zona", "estado", "especies"],
+  floraFauna: [...COMMON_FIELDS, "tipo", "zona", "estado", "especies", "nombreCientifico"],
   galeria: [
     "titulo",
     "tipo",
@@ -180,6 +182,8 @@ const TRANSLATION_FIELDS = new Set([
   "ubicacion",
   "isla",
   "platoTipico",
+  "ingredientes",
+  "nombreCientifico",
   "lugar",
   "servicios",
   "tag",
@@ -202,10 +206,54 @@ function sanitizeNumber(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function sanitizeLodgingPrice(value, previous) {
+  if (previous !== undefined && value === previous) return value;
+  if (value === "" || value === null || value === undefined) return null;
+  const decimal = typeof value === "number" || (typeof value === "string" && /^\d+(?:\.\d{1,2})?$/.test(value.trim()));
+  const amount = Number(value);
+  if (!decimal || !Number.isFinite(amount) || amount < 0 || amount > Number.MAX_SAFE_INTEGER / 100
+    || Math.abs(amount * 100 - Math.round(amount * 100)) >= 0.000001) {
+    throw new HttpsError("invalid-argument", "El precio del hospedaje debe ser no negativo, en USD y con hasta dos decimales.");
+  }
+  return amount;
+}
+
+function sanitizeGoogleMapsUrl(value, previous) {
+  if (previous !== undefined && value === previous) return value;
+  if (value === "" || value === null || value === undefined) return "";
+  if (typeof value !== "string" || value.length > 2048 || /[\u0000-\u001f\u007f]/.test(value)) {
+    throw new HttpsError("invalid-argument", "El enlace de Google Maps es inválido.");
+  }
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.toLowerCase();
+    const allowed = host === "maps.google.com"
+      || (host === "maps.app.goo.gl" && url.pathname.length > 1)
+      || (host === "goo.gl" && /^\/maps(?:\/|$)/.test(url.pathname))
+      || (["google.com", "www.google.com", "google.com.ec", "www.google.com.ec"].includes(host) && /^\/maps(?:\/|$)/.test(url.pathname));
+    if (url.protocol !== "https:" || url.username || url.password || url.port || !allowed) throw new Error("Invalid Maps URL");
+    return url.href;
+  } catch {
+    throw new HttpsError("invalid-argument", "Usa un enlace HTTPS de Google Maps o deja el campo vacío.");
+  }
+}
+
 function isFirebaseStorageUrl(value) {
   if (!value) return true;
   try {
     const parsed = new URL(value);
+    const projectId = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || "";
+    if (process.env.FUNCTIONS_EMULATOR === "true" && projectId.startsWith("demo-")) {
+      const match = parsed.pathname.match(/^\/v0\/b\/([^/]+)\/o\/.+$/);
+      const bucket = match ? decodeURIComponent(match[1]) : "";
+      const storagePort = new URL(`http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST || "127.0.0.1:9199"}`).port;
+      if (parsed.protocol === "http:" && parsed.port === storagePort
+        && ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname)
+        && !parsed.username && !parsed.password
+        && [`${projectId}.appspot.com`, `${projectId}.firebasestorage.app`].includes(bucket)) {
+        return true;
+      }
+    }
     return (
       parsed.protocol === "https:" &&
       (parsed.hostname === "firebasestorage.googleapis.com" ||
@@ -297,6 +345,17 @@ function sanitizeItemData(nodeKey, itemData) {
     if (!(field in itemData)) continue;
     const value = itemData[field];
 
+    if (nodeKey === "hospedajes" && field === "mapsUrl") {
+      const mapsUrl = sanitizeGoogleMapsUrl(value);
+      if (mapsUrl) sanitized.mapsUrl = mapsUrl;
+      continue;
+    }
+    if (nodeKey === "hospedajes" && field === "precio") {
+      const price = sanitizeLodgingPrice(value);
+      if (price !== null) sanitized.precio = price;
+      continue;
+    }
+
     if (IMAGE_FIELDS.has(field)) {
       const image = sanitizeImageUrl(value, field);
       if (image) sanitized[field] = image;
@@ -360,4 +419,6 @@ module.exports = {
   isFirebaseStorageUrl,
   sanitizeItemData,
   sanitizeTranslations,
+  sanitizeGoogleMapsUrl,
+  sanitizeLodgingPrice,
 };

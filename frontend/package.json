@@ -1,0 +1,22 @@
+{
+  "name": "visit-santa-rosa-recovered",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontend recuperado del despliegue de promoweapp, sin modificar los servicios de Firebase.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "recover": "node scripts/recover.mjs",
+    "format": "prettier --write src/recovered src/config src/styles"
+  },
+  "devDependencies": {
+    "@babel/generator": "8.0.6",
+    "@babel/parser": "8.0.7",
+    "@babel/traverse": "8.0.7",
+    "@babel/types": "8.0.6",
+    "prettier": "3.9.10",
+    "vite": "8.3.4"
+  }
+}
