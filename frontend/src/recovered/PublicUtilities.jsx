@@ -15,7 +15,7 @@ export function FavoritesPage() {
   const items = modules.flatMap(type => getModuleItems(type, content, t)).filter(entry => keys.includes(favoriteKey(entry.moduleKey, entry.item)));
   return <Shell title={copy[0]}><p className="utility-intro">{copy[1]}</p>{content.loading ? <p role="status">{t("common.loading")}</p> : items.length ? <ul className="favorites-list">{items.map(entry => <li key={favoriteKey(entry.moduleKey, entry.item)}><div><span>{entry.sectionLabel}</span><h2><Link to={entry.href}>{entry.title}</Link></h2><p>{entry.description}</p></div><FavoriteButton moduleKey={entry.moduleKey} item={entry.item} /></li>)}</ul> : <div className="public-empty-state"><h2>{copy[2]}</h2><p>{copy[3]}</p><Link className="btn btn-primary" to="/explorar">{copy[4]}</Link></div>}</Shell>;
 }
-export function SurveyPage() { const { language } = useLanguage(); return <Shell title={{ es: "Tu experiencia cuenta", en: "Your experience matters", pt: "Sua experiência importa" }[language]}><AnonymousSurvey /></Shell>; }
+export function SurveyPage() { return <><Header /><main className="page-shell"><AnonymousSurvey standalone /></main><Footer /></>; }
 export function NotificationsPage() {
   const { language } = useLanguage();
   const text = ({
