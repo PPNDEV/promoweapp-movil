@@ -1,5 +1,5 @@
 import React from "../vendor/react.js";
-import { G as SendIcon, it as StarIcon, j as PrivacyIcon } from "../vendor/ui-vendor-C4Gx9-_f.js";
+import { G as SendIcon, it as StarIcon, z as PrivacyIcon } from "../vendor/ui-vendor-C4Gx9-_f.js";
 import { functionEndpoint, useLanguage } from "./App.jsx";
 import { useFirebaseEmulators } from "../config/firebase.js";
 import { visitorInstallationId } from "../lib/visitorPreferences.js";
