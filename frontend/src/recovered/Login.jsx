@@ -31,7 +31,7 @@ const copy = {
     place: "Santa Rosa, Ecuador",
     access: "ACCESO AL PORTAL",
     title: "Bienvenido de nuevo",
-    intro: "Inicia sesión para gestionar el contenido de Promowebapp.",
+    intro: "Inicia sesión para gestionar el contenido de Promoweapp.",
     note: "Tu espacio para dar a conocer nuestro destino.",
   },
   en: {
@@ -45,7 +45,7 @@ const copy = {
     place: "Santa Rosa, Ecuador",
     access: "PORTAL ACCESS",
     title: "Welcome back",
-    intro: "Sign in to manage content on Promowebapp.",
+    intro: "Sign in to manage content on Promoweapp.",
     note: "Your space to share our destination with the world.",
   },
   pt: {
@@ -59,7 +59,7 @@ const copy = {
     place: "Santa Rosa, Equador",
     access: "ACESSO AO PORTAL",
     title: "Boas-vindas de volta",
-    intro: "Entre para gerenciar o conteúdo do Promowebapp.",
+    intro: "Entre para gerenciar o conteúdo do Promoweapp.",
     note: "Seu espaço para apresentar nosso destino ao mundo.",
   },
 };
@@ -91,7 +91,7 @@ function Login() {
               height="68"
             />
             <div>
-              <strong>Promowebapp</strong>
+              <strong>Promoweapp</strong>
               <span>{text.region}</span>
             </div>
           </div>
@@ -250,7 +250,7 @@ function Login() {
         </section>
       </div>
       <footer className="auth-page-footer">
-        © {new Date().getFullYear()} Promowebapp
+        © {new Date().getFullYear()} Promoweapp
       </footer>
     </main>
   );

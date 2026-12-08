@@ -128,7 +128,7 @@ async function B(e, t, n) {
     e.text(n, o, 21),
     e.setFontSize(7.5),
     P(e, [176, 210, 227]),
-    e.text(`Promowebapp · Santa Rosa, El Oro, Ecuador`, o, 26.5),
+    e.text(`Promoweapp · Santa Rosa, El Oro, Ecuador`, o, 26.5),
     P(e, O),
     e.setFontSize(7.5),
     e.text(`Generado: ${new Date().toLocaleString(`es-EC`)}`, r - i, 11, {
@@ -146,7 +146,7 @@ function V(e, t) {
     e.setFontSize(7.5),
     P(e, w),
     e.text(
-      `Generado por Promowebapp · Santa Rosa, El Oro, Ecuador`,
+      `Generado por Promoweapp · Santa Rosa, El Oro, Ecuador`,
       i,
       r - 10,
     ),
@@ -485,7 +485,7 @@ async function re(e) {
   (u(s.gold),
     r.setFont(`helvetica`, `bold`),
     r.setFontSize(17),
-    r.text(`VISITA SANTA ROSA`, f, 17),
+    r.text(`Promoweapp`, f, 17),
     u(s.white),
     r.setFontSize(11.5),
     r.text(`Encuesta de satisfacción turística`, f, 24.5),
@@ -627,7 +627,7 @@ async function re(e) {
       r.setFontSize(8),
       u(s.gray500),
       r.text(
-        `Visita Santa Rosa · Reporte generado automáticamente`,
+        `Promoweapp · Reporte generado automáticamente`,
         16,
         a - 10,
       ),

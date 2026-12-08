@@ -10,10 +10,10 @@ function editorMail(kind, to) {
   const activation = kind === "editor-activated";
   return {
     kind, to: recipients, status: "queued", attempts: 0,
-    subject: activation ? "Tu cuenta de editor de Promowebapp está activa" : "Nueva solicitud de editor en Promowebapp",
+    subject: activation ? "Tu cuenta de editor de Promoweapp está activa" : "Nueva solicitud de editor en Promoweapp",
     text: activation
-      ? "Tu solicitud fue aprobada. Ya puedes iniciar sesión y enviar publicaciones para revisión en https://promoweapp.web.app/login o en la app Promowebapp."
-      : "Hay una nueva solicitud de editor pendiente de validación. Revísala desde el panel de Promowebapp.",
+      ? "Tu solicitud fue aprobada. Ya puedes iniciar sesión y enviar publicaciones para revisión en https://promoweapp.web.app/login o en la app Promoweapp."
+      : "Hay una nueva solicitud de editor pendiente de validación. Revísala desde el panel de Promoweapp.",
     createdAt: FieldValue.serverTimestamp(),
   };
 }

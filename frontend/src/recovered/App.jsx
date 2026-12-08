@@ -1470,7 +1470,7 @@ var et = `visit-santa-rosa-language`,
   rt = {
     es: {
       meta: {
-        browserTitle: `Promowebapp`,
+        browserTitle: `Promoweapp`,
       },
       common: {
         loading: `Cargando...`,
@@ -1504,7 +1504,7 @@ var et = `visit-santa-rosa-language`,
           reviews: `Reseñas`,
         },
         logoAlt: `Escudo del GAD Municipal de Santa Rosa`,
-        logoTitle: `Promowebapp`,
+        logoTitle: `Promoweapp`,
         logoSubtitle: `El Oro · Ecuador`,
         admin: `Administrador`,
         logout: `Salir`,
@@ -1707,8 +1707,8 @@ var et = `visit-santa-rosa-language`,
         messageSent: `Mensaje enviado. Te responderemos pronto.`,
         sendMessage: `Enviar mensaje`,
         sending: `Enviando...`,
-        developmentCredit: `Plataforma turística Promowebapp`,
-        bottomCopyright: `Promowebapp`,
+        developmentCredit: `Plataforma turística Promoweapp`,
+        bottomCopyright: `Promoweapp`,
         links: {
           events: `Eventos`,
           touristInfo: `Información turística`,
@@ -1885,7 +1885,7 @@ var et = `visit-santa-rosa-language`,
     },
     en: {
       meta: {
-        browserTitle: `Promowebapp`,
+        browserTitle: `Promoweapp`,
       },
       common: {
         loading: `Loading...`,
@@ -1919,7 +1919,7 @@ var et = `visit-santa-rosa-language`,
           reviews: `Reviews`,
         },
         logoAlt: `Santa Rosa municipal crest`,
-        logoTitle: `Promowebapp`,
+        logoTitle: `Promoweapp`,
         logoSubtitle: `El Oro · Ecuador`,
         admin: `Admin`,
         logout: `Log out`,
@@ -2122,8 +2122,8 @@ var et = `visit-santa-rosa-language`,
         messageSent: `Message sent. We will reply soon.`,
         sendMessage: `Send message`,
         sending: `Sending...`,
-        developmentCredit: `Promowebapp tourism platform`,
-        bottomCopyright: `Promowebapp`,
+        developmentCredit: `Promoweapp tourism platform`,
+        bottomCopyright: `Promoweapp`,
         links: {
           events: `Events`,
           touristInfo: `Tourist information`,
@@ -2300,7 +2300,7 @@ var et = `visit-santa-rosa-language`,
     },
     pt: {
       meta: {
-        browserTitle: `Promowebapp`,
+        browserTitle: `Promoweapp`,
       },
       common: {
         loading: `Carregando...`,
@@ -2334,7 +2334,7 @@ var et = `visit-santa-rosa-language`,
           reviews: `Avaliações`,
         },
         logoAlt: `Brasão municipal de Santa Rosa`,
-        logoTitle: `Promowebapp`,
+        logoTitle: `Promoweapp`,
         logoSubtitle: `El Oro · Equador`,
         admin: `Administrador`,
         logout: `Sair`,
@@ -2537,8 +2537,8 @@ var et = `visit-santa-rosa-language`,
         messageSent: `Mensagem enviada. Responderemos em breve.`,
         sendMessage: `Enviar mensagem`,
         sending: `Enviando...`,
-        developmentCredit: `Plataforma turística Promowebapp`,
-        bottomCopyright: `Promowebapp`,
+        developmentCredit: `Plataforma turística Promoweapp`,
+        bottomCopyright: `Promoweapp`,
         links: {
           events: `Eventos`,
           touristInfo: `Informação turística`,
@@ -3851,7 +3851,7 @@ function Footer() {
             {`© `}
             {x}
             {` `}
-            {`Promowebapp`}
+            {`Promoweapp`}
           </span>
           <span>{g(`footer.developmentCredit`)}</span>
         </div>
@@ -3920,7 +3920,7 @@ function LoadingScreen({ label: e }) {
           />
         </div>
         <div className={`app-loading-copy`}>
-          <span>{`Promowebapp`}</span>
+          <span>{`Promoweapp`}</span>
           <strong>{e || t(`common.loading`)}</strong>
         </div>
         <div className={`app-loading-bar`} aria-hidden={`true`}>
@@ -3966,7 +3966,7 @@ function AccountStatus() {
           />
         </div>
         <div className={`app-loading-copy`}>
-          <span>{`Promowebapp`}</span>
+          <span>{`Promoweapp`}</span>
           <strong>{i[0]}</strong>
         </div>
         <p>{i[1]}</p>
@@ -4051,52 +4051,52 @@ function RouteMetadata() {
   return (
     (0, React.useEffect)(() => {
       let r = {
-          "/": [`Promowebapp`, n(`explore.subtitle`)],
+          "/": [`Promoweapp`, n(`explore.subtitle`)],
           "/explorar": [
-            `${n(`explore.title`)} | Promowebapp`,
+            `${n(`explore.title`)} | Promoweapp`,
             n(`explore.subtitle`),
           ],
           "/gastronomia": [
-            `${n(`modules.gastronomia.title`)} | Promowebapp`,
+            `${n(`modules.gastronomia.title`)} | Promoweapp`,
             n(`modules.gastronomia.subtitle`),
           ],
           "/hospedaje": [
-            `${n(`modules.hospedajes.title`)} | Promowebapp`,
+            `${n(`modules.hospedajes.title`)} | Promoweapp`,
             n(`modules.hospedajes.subtitle`),
           ],
           "/eventos": [
-            `${n(`modules.eventos.title`)} | Promowebapp`,
+            `${n(`modules.eventos.title`)} | Promoweapp`,
             n(`modules.eventos.subtitle`),
           ],
           "/resenas": [
-            `${n(`reviews.title`)} | Promowebapp`,
+            `${n(`reviews.title`)} | Promoweapp`,
             n(`reviews.moderation`),
           ],
           "/actividades": [
-            `${n(`modules.actividades.title`)} | Promowebapp`,
+            `${n(`modules.actividades.title`)} | Promoweapp`,
             n(`modules.actividades.subtitle`),
           ],
           "/transporte": [
-            `${n(`modules.cooperativas.title`)} | Promowebapp`,
+            `${n(`modules.cooperativas.title`)} | Promoweapp`,
             n(`modules.cooperativas.subtitle`),
           ],
           "/flora-fauna": [
-            `${n(`modules.floraFauna.title`)} | Promowebapp`,
+            `${n(`modules.floraFauna.title`)} | Promoweapp`,
             n(`modules.floraFauna.subtitle`),
           ],
           "/galeria": [
-            `${n(`pages.gallery`)} | Promowebapp`,
+            `${n(`pages.gallery`)} | Promoweapp`,
             n(`modules.galeria.subtitle`),
           ],
           "/informacion": [
-            `${n(`information.title`)} | Promowebapp`,
+            `${n(`information.title`)} | Promoweapp`,
             n(`information.emptyMessage`),
           ],
         },
         i = An.flatMap((e) => getModuleItems(e, t, n)).find(
           (t) => t.href === e,
         ),
-        a = `Promowebapp`,
+        a = `Promoweapp`,
         [o, s] = r[e] || [a, n(`explore.subtitle`)],
         c = i ? `${i.title} | ${a}` : o,
         l = i?.description || s,

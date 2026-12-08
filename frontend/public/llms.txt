@@ -1,4 +1,4 @@
-# Promowebapp
+# Promoweapp
 
 Portal turístico oficial del GAD Municipal de Santa Rosa, provincia de El Oro,
 Ecuador. Publica información turística verificada por el municipio: qué visitar,

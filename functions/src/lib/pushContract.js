@@ -26,7 +26,7 @@ function sanitizeNotificationData(value) {
   if ((value.url && (typeof value.url !== "string" || !value.url.startsWith("/") || value.url.startsWith("//") || value.url.includes("\\")))
     || typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")
     || /[\u0000-\u001f]/.test(path) || path.length > 512) {
-    throw new HttpsError("invalid-argument", "El destino debe ser una ruta de Promowebapp.");
+    throw new HttpsError("invalid-argument", "El destino debe ser una ruta de Promoweapp.");
   }
   return { ...JSON.parse(JSON.stringify(value)), path };
 }

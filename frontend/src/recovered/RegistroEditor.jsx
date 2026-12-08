@@ -43,7 +43,7 @@ const registrationCopy = {
   es: {
     back: "Volver al inicio",
     brand: "Turismo, cultura y comunidad",
-    community: "Comunidad Promowebapp",
+    community: "Comunidad Promoweapp",
     title: "Tu negocio también es parte del destino.",
     story:
       "Comparte lo que hace especial a tu negocio y conecta con quienes quieren descubrir Santa Rosa y el archipiélago de Jambelí.",
@@ -57,7 +57,7 @@ const registrationCopy = {
   en: {
     back: "Back to home",
     brand: "Tourism, culture and community",
-    community: "Promowebapp community",
+    community: "Promoweapp community",
     title: "Your business is part of the destination, too.",
     story:
       "Share what makes your business special and connect with people discovering Santa Rosa and the Jambelí archipelago.",
@@ -71,7 +71,7 @@ const registrationCopy = {
   pt: {
     back: "Voltar ao início",
     brand: "Turismo, cultura e comunidade",
-    community: "Comunidade Promowebapp",
+    community: "Comunidade Promoweapp",
     title: "Seu negócio também faz parte do destino.",
     story:
       "Compartilhe o que torna seu negócio especial e conecte-se com quem quer descobrir Santa Rosa e o arquipélago de Jambelí.",
@@ -103,10 +103,10 @@ function RegistroEditor() {
             <Icon_n aria-hidden="true" />
             <span>{copy.back}</span>
           </Link>
-          <Link className="auth-brand" to="/" aria-label="Promowebapp">
+          <Link className="auth-brand" to="/" aria-label="Promoweapp">
             <img src="/escudo-santa-rosa.png" alt="" width="56" height="56" />
             <div>
-              <strong>Promowebapp</strong>
+              <strong>Promoweapp</strong>
               <span>{copy.brand}</span>
             </div>
           </Link>

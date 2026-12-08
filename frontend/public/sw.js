@@ -1,4 +1,4 @@
-const CACHE_NAME = "promowebapp-shell-v3";
+const CACHE_NAME = "promowebapp-shell-v4";
 const APP_SHELL = [
   "/offline.html",
   "/offline.css",
@@ -57,7 +57,7 @@ self.addEventListener("push", event => {
   let payload;
   try { payload = event.data?.json() || {}; } catch { payload = {}; }
   const notification = payload.notification || payload;
-  event.waitUntil(self.registration.showNotification(String(notification.title || "Promowebapp").slice(0, 120), {
+  event.waitUntil(self.registration.showNotification(String(notification.title || "Promoweapp").slice(0, 120), {
     body: String(notification.body || "Hay novedades en el portal turístico.").slice(0, 500),
     icon: "/escudo-santa-rosa-192.png", badge: "/escudo-santa-rosa-192.png",
     data: { url: notificationDestination(payload.data?.path || notification.path), campaignId: payload.campaignId || payload.data?.campaignId || "" },

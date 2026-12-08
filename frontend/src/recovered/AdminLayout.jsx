@@ -494,7 +494,7 @@ function AdminLayout() {
                 <img src={G} alt={`Escudo de Santa Rosa`} />
               </span>
               <div className={`sidebar-brand-text`}>
-                <h2>{`Promowebapp`}</h2>
+                <h2>{`Promoweapp`}</h2>
                 <p>{`Gestión del portal`}</p>
               </div>
             </div>
@@ -565,7 +565,7 @@ function AdminLayout() {
             <div className={`admin-topbar-heading`}>
               <button ref={menuButtonRef} type="button" className="admin-menu-toggle" aria-label="Abrir menú de navegación" aria-expanded={sideNavOpen} aria-controls="admin-navigation-sidebar" onClick={() => setSideNavOpen(!0)}><span>Menú</span></button>
               <div className={`admin-topbar-heading-text`}>
-                <div className="admin-breadcrumb"><span>Promowebapp</span><span aria-hidden="true">/</span><span>{ADMIN_NAV_GROUPS.find(group => group.keys.includes(n))?.label || "Panel"}</span></div>
+                <div className="admin-breadcrumb"><span>Promoweapp</span><span aria-hidden="true">/</span><span>{ADMIN_NAV_GROUPS.find(group => group.keys.includes(n))?.label || "Panel"}</span></div>
                 <h1>{g.title}</h1>
                 {!p && (
                   <p

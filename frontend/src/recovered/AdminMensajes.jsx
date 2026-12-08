@@ -152,7 +152,7 @@ function AdminMensajes({
                 <td data-label="Mensaje" className="messages-content-cell"><p className={`messages-preview ${x === e.id ? "is-expanded" : ""}`}>{e.consulta_sugerencia || "Sin texto en el mensaje."}</p><button type="button" className="messages-expand" aria-expanded={x === e.id} onClick={(event) => { event.stopPropagation(); S(x === e.id ? null : e.id); }}>{x === e.id ? "Ocultar mensaje" : "Ver mensaje"}</button></td>
                 <td data-label="Recibido" className="messages-date">{E(e.fecha)}</td>
                 <td data-label="Acciones"><div className="admin-actions-inline messages-actions">
-                  {e.correo && e.correo !== "-" && <a className="action-btn edit-btn" href={`mailto:${e.correo}?subject=Respuesta%20a%20tu%20mensaje%20-%20Promowebapp`} onClick={(event) => event.stopPropagation()} title={`Responder a ${e.correo}`} aria-label={`Responder a ${e.remitente}`}><Icon_Q className="inline-icon" aria-hidden="true" /></a>}
+                  {e.correo && e.correo !== "-" && <a className="action-btn edit-btn" href={`mailto:${e.correo}?subject=Respuesta%20a%20tu%20mensaje%20-%20Promoweapp`} onClick={(event) => event.stopPropagation()} title={`Responder a ${e.correo}`} aria-label={`Responder a ${e.remitente}`}><Icon_Q className="inline-icon" aria-hidden="true" /></a>}
                   <button type="button" className="action-btn del-btn" onClick={(event) => { event.stopPropagation(); T(e.id); }} title="Eliminar mensaje" aria-label={`Eliminar mensaje de ${e.remitente}`}><Icon_lt className="inline-icon" aria-hidden="true" /></button>
                 </div></td>
               </tr>

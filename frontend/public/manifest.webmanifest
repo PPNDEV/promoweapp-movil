@@ -1,7 +1,7 @@
 {
-  "name": "Promowebapp",
-  "short_name": "Promowebapp",
-  "description": "Portal turístico oficial Promowebapp",
+  "name": "Promoweapp",
+  "short_name": "Promoweapp",
+  "description": "Portal turístico oficial Promoweapp",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
