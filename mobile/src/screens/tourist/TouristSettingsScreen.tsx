@@ -44,7 +44,6 @@ const copy = {
     internal: 'Acceso interno',
     internalText: 'Para administradores, editores y negocios registrados.',
     business: 'Acceso a negocios',
-    institutionTitle: 'Santa Rosa',
     institutionSubtitle: 'EL ORO - ECUADOR',
     institutionText: 'Santa Rosa, La Benemerita, es un paraiso costero. Archipielagos, gastronomia del mar y cultura unica te esperan.',
     discover: 'Descubre',
@@ -62,7 +61,7 @@ const copy = {
     touristInfo: 'Informacion Turistica',
     gallery: 'Galeria',
     activities: 'Actividades',
-    copyright: '2026 Santa Rosa - Municipio de Santa Rosa, El Oro, Ecuador',
+    municipalAttribution: 'Municipio de Santa Rosa, El Oro, Ecuador',
     credit: 'Hecho por el grupo de desarrollo PPN DEV',
   },
   en: {
@@ -78,7 +77,6 @@ const copy = {
     internal: 'Internal access',
     internalText: 'For administrators, editors and registered businesses.',
     business: 'Business access',
-    institutionTitle: 'Santa Rosa',
     institutionSubtitle: 'EL ORO - ECUADOR',
     institutionText: 'Santa Rosa is a coastal destination with islands, seafood gastronomy and a unique local culture.',
     discover: 'Discover',
@@ -96,7 +94,7 @@ const copy = {
     touristInfo: 'Tourist information',
     gallery: 'Gallery',
     activities: 'Activities',
-    copyright: '2026 Santa Rosa - Municipality of Santa Rosa, El Oro, Ecuador',
+    municipalAttribution: 'Municipality of Santa Rosa, El Oro, Ecuador',
     credit: 'Made by the PPN DEV development group',
   },
   pt: {
@@ -112,7 +110,6 @@ const copy = {
     internal: 'Acesso interno',
     internalText: 'Para administradores, editores e negocios registrados.',
     business: 'Acesso a negocios',
-    institutionTitle: 'Santa Rosa',
     institutionSubtitle: 'EL ORO - EQUADOR',
     institutionText: 'Santa Rosa e um destino costeiro com arquipelagos, gastronomia do mar e cultura local unica.',
     discover: 'Descubra',
@@ -130,7 +127,7 @@ const copy = {
     touristInfo: 'Informacao turistica',
     gallery: 'Galeria',
     activities: 'Atividades',
-    copyright: '2026 Santa Rosa - Municipio de Santa Rosa, El Oro, Equador',
+    municipalAttribution: 'Município de Santa Rosa, El Oro, Equador',
     credit: 'Feito pelo grupo de desenvolvimento PPN DEV',
   },
 };
@@ -263,7 +260,7 @@ export default function TouristSettingsScreen({ navigation, preferencesOnly = fa
           <View style={styles.brandRow}>
             <Image source={require('../../../assets/promoweapp-crest.png')} style={styles.brandLogo} resizeMode="contain" accessible={false} />
             <View>
-              <Text style={styles.brandTitle}>{t.institutionTitle}</Text>
+              <Text style={styles.brandTitle}>Promoweapp</Text>
               <Text style={styles.brandSubtitle}>{t.institutionSubtitle}</Text>
             </View>
           </View>
@@ -327,7 +324,7 @@ export default function TouristSettingsScreen({ navigation, preferencesOnly = fa
           </View>
 
           <View style={styles.footerDivider} />
-          <Text style={styles.footerSmall}>{t.copyright}</Text>
+          <Text style={styles.footerSmall}>© {new Date().getFullYear()} Promoweapp · {t.municipalAttribution}</Text>
           <Text style={styles.footerSmall}>{t.credit}</Text>
         </View>
       </>}
