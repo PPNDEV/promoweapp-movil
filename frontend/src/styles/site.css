@@ -1145,6 +1145,61 @@ select:focus-visible {
 .hero-skeleton {
   background: linear-gradient(140deg, #071b2e 0%, #0b3350 55%, #071b2e 100%);
 }
+.home-cover {
+  position: relative;
+}
+.home-android-download {
+  display: flex;
+  justify-content: center;
+  padding: 7rem 1rem 1.25rem;
+  background: var(--navy);
+}
+.hero + .home-android-download {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: max(6.5rem, calc(6rem + env(safe-area-inset-bottom)));
+  padding: 0 1rem;
+  background: none;
+  pointer-events: none;
+}
+.home-android-download .home-android-download-link {
+  min-height: 56px;
+  gap: 0.75rem;
+  padding: 0.65rem 1.375rem;
+  border-radius: 14px;
+  background: var(--gold);
+  color: var(--navy);
+  box-shadow: 0 6px 20px rgb(7 27 46 / 35%);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: start;
+  pointer-events: auto;
+}
+.home-android-download-link svg {
+  flex: none;
+}
+.home-android-download-link small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.home-android-download .home-android-download-link:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .home-android-download .home-android-download-link:hover {
+    background: var(--gold-light);
+  }
+}
+@media (max-width: 480px) {
+  .home-android-download .home-android-download-link {
+    width: min(100%, 22rem);
+  }
+}
 .hero-slide {
   opacity: 0;
   background-position: 50%;

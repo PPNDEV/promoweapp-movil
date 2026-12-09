@@ -22,6 +22,12 @@ import {
 } from "./App.jsx";
 import { t as Component_h } from "./ContentImage.jsx";
 import { translateEditorialTree } from "../locales/editorial-translations.js";
+
+const androidDownload = {
+  url: "https://firebasestorage.googleapis.com/v0/b/promoweapp.firebasestorage.app/o/descargas%2Fandroid%2F1.0.2-098cb71%2FPromoweapp.apk?alt=media&token=6c2a5a4a-e404-4b67-bf1e-646cc8b9480e",
+  sizeMB: 65.8,
+};
+
 var React = e(loadReact(), 1),
   _ = `100vw`;
 function heroSrcSet(e) {
@@ -458,6 +464,7 @@ function StatItem({ statKey: e, value: t }) {
   );
 }
 function Home() {
+  const { t: translate, locale } = useLanguage();
   let { siteSettings: e, loading: t } = useContent(),
     n = !t,
     r = Object.entries(e?.stats || {}).filter(([, e]) => {
@@ -474,7 +481,21 @@ function Home() {
       <jsxRuntime.Fragment>
         <Header />
         <main>
-          <HeroCarousel />
+          <div className="home-cover">
+            <HeroCarousel />
+            <div className="home-android-download">
+              <a className="btn home-android-download-link" href={androidDownload.url}>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3v12m-4-4 4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+                </svg>
+                <span>
+                  {translate("home.downloadAndroid")}
+                  <small>APK · {F(androidDownload.sizeMB, locale)} MB</small>
+                </span>
+              </a>
+            </div>
+          </div>
           {t
             ? a > 0 && (
                 <div
