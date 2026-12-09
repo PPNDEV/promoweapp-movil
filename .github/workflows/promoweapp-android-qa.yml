@@ -62,7 +62,6 @@ jobs:
         run: |
           grep -F "applicationId 'com.promoweapp.visitsantarosa'" app/build.gradle
           sed -i "s/applicationId 'com\.promoweapp\.visitsantarosa'/applicationId 'com.promoweapp.visitsantarosa.qa'/" app/build.gradle
-          sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Promoweapp QA</string>#' app/src/main/res/values/strings.xml
           ./gradlew :app:assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,x86_64 -Pandroid.cmakeVersion=3.31.5
       - name: Check and package APK
         run: |
@@ -74,6 +73,10 @@ jobs:
           grep -F 'CN=Android Debug' signature.txt
           "$tools/aapt" dump badging promoweapp-android-qa.apk > package.txt
           grep -F "package: name='com.promoweapp.visitsantarosa.qa'" package.txt
+          grep -Fx "application-label:'Promoweapp'" package.txt
+          if grep -E '^application-label(-[^:]+)?:' package.txt | grep -vE ":'Promoweapp'$"; then
+            exit 1
+          fi
           unzip -Z1 promoweapp-android-qa.apk > archive-files.txt
           grep -Fx 'assets/index.android.bundle' archive-files.txt
           grep -Fx 'lib/arm64-v8a/libreactnative.so' archive-files.txt
