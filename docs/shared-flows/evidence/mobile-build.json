@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-03",
+  "timezone": "America/Guayaquil",
+  "sourceBaseline": "cb195274f56e1cd4188553c3d3fb0ffc0046725b",
+  "branch": "codex/shared-flows-20261203",
+  "workingTree": true,
+  "node": "v24.21.0",
+  "expo": "58.0.26",
+  "appVersion": "1.0.2",
+  "androidVersionCode": 3,
+  "sourceTreeSha256": "5cde001dd6bd6e8e29feaf24b8c17b1f1889a92a3079211850fe31ed229a29d0",
+  "sourceFilesHashed": 79,
+  "environment": {
+    "projectId": "demo-promoweapp",
+    "region": "us-central1",
+    "emulatorHost": "127.0.0.1",
+    "authPort": 22099,
+    "functionsPort": 22001,
+    "firestorePort": 22080,
+    "databasePort": 22000,
+    "storagePort": 22199
+  },
+  "unitTests": {
+    "passed": 18,
+    "failed": 0,
+    "formalAcceptance": false,
+    "log": "mobile-unit.txt"
+  },
+  "typecheck": "passed",
+  "expoExport": {
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "status": "passed",
+    "nativeBinary": false,
+    "bundles": [
+      {
+        "path": "_expo/static/js/android/index-40a8f4c6ec44863ee33fba9bb4586b89.hbc",
+        "bytes": 4894335,
+        "sha256": "62fa2d275b5881679d30c9aec307dc3b0cbe163708eb03fa6a06fb28af17d794"
+      },
+      {
+        "path": "_expo/static/js/ios/index-87971dc014ada3f3fe3fa6e86e39da64.hbc",
+        "bytes": 4890277,
+        "sha256": "508f84392eff84168564e6d0544e3effefb836d5acc5761ced0779e182fdc5de"
+      },
+      {
+        "path": "_expo/static/js/web/index-8f69947fba9754eb9b8c5c0b7bffdeb7.js",
+        "bytes": 46698,
+        "sha256": "25d21df53bbcc53857f62e5c03724b10e9449f08c91f582fae7ff87530f70516"
+      },
+      {
+        "path": "_expo/static/js/web/index-ed26ffc0a8832b3b44248df325fd3485.js",
+        "bytes": 2855954,
+        "sha256": "27a9c8ec8bdc065b7ddf945df394423da2da44a46414c5fc1f2d249f45624244"
+      },
+      {
+        "path": "_expo/static/js/web/index-f58376b8d6e703748e5b670c775a070a.js",
+        "bytes": 62545,
+        "sha256": "6828ce0c5b85d559639859693ffd3bb600458a58e7eccfa52036cc6cd21e6489"
+      }
+    ]
+  },
+  "physicalDevicesTested": 0,
+  "productionDeployment": false,
+  "compatibility": {
+    "sdkAndroidMinimum": "7+",
+    "sdkIOSMinimum": "16.4+",
+    "ersIOSMinimum": "14+",
+    "iosDeviationApproval": "pending"
+  },
+  "measuredNativeSla": false,
+  "integrityVerification": {
+    "date": "2026-12-03",
+    "sourceMatches": true,
+    "sourceFiles": 79,
+    "bundleCount": 5,
+    "bundlesMatch": true,
+    "reexported": false,
+    "testsRepeated": false
+  }
+}

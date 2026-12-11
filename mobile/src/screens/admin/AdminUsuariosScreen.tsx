@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, FlatList, Modal, Pressable, ActivityIndicator, Alert } from 'react-native';
-import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { ManagementButton, ManagementNotice, ManagementPage } from '../../components/ManagementControls';
 import { createManagementStyles } from '../../components/managementStyles';
-import { db } from '../../services/firebase';
+import { callBackend } from '../../services/backend';
 import { useAppPalette } from '../../theme';
 
 const roles = {
@@ -29,8 +28,8 @@ export default function AdminUsuariosScreen() {
   const loadUsers = async () => {
     setLoading(true);
     try {
-      const snap = await getDocs(collection(db, 'usersPublic'));
-      setUsers(snap.docs.map((entry) => ({ ...entry.data(), id: entry.id })));
+      const result = await callBackend<{ users: (UserRow & { uid: string })[] }>('adminListUsers');
+      setUsers(result.users.map((entry) => ({ ...entry, id: entry.uid })));
       setError('');
     } catch {
       setError('No se pudieron cargar los usuarios.');
@@ -49,7 +48,7 @@ export default function AdminUsuariosScreen() {
     if (!selected || !role || role === selected.role || saving) return;
     setSaving(true);
     try {
-      await updateDoc(doc(db, 'usersPublic', selected.id), { role });
+      await callBackend('adminUpdateUserRole', { uid: selected.id, role });
       setSelected(undefined);
       void loadUsers();
     } catch {

@@ -1,0 +1,89 @@
+/* Shared catalogue editor: all lists retain their original data and actions. */
+.admin-layout .admin-section-editor .admin-section-group-header { padding: 20px 24px; gap: 16px; }
+.admin-layout .admin-section-editor .admin-section-group-title { font-family: var(--adm-heading); font-size: 18px; line-height: 1.35; font-weight: 600; }
+.admin-layout .admin-section-editor .admin-section-table-scroll { overflow-x: auto; scrollbar-color: #3b637a transparent; }
+.admin-layout .admin-section-editor .admin-editor-table { width: 100%; min-width: 0; table-layout: auto; }
+.admin-layout .admin-section-editor .admin-editor-table th { padding: 14px 18px; color: #c3d7e4; background: #0d293d; font-family: var(--adm-heading); font-size: 11px; font-weight: 600; letter-spacing: .07em; }
+.admin-layout .admin-section-editor .admin-editor-table td { height: auto; min-height: 96px; padding: 18px; vertical-align: middle; border-bottom: 1px solid #2e5268; font-size: 14px; color: var(--adm-ink); }
+.admin-layout .admin-section-editor .admin-editor-table tbody tr:last-child td { border-bottom: 0; }
+.admin-layout .admin-section-editor .admin-editor-table th:first-child,
+.admin-layout .admin-section-editor .admin-editor-table td:first-child { width: 58px; padding-left: 24px; }
+.admin-layout .admin-section-editor .admin-editor-table th:last-child,
+.admin-layout .admin-section-editor .admin-editor-table td:last-child { width: 254px; padding-right: 24px; white-space: nowrap; }
+.admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--image { width: 116px; }
+.admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--title { min-width: 145px; }
+.admin-layout .admin-editor-order { display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; border: 1px solid #36596e; border-radius: 8px; background: #0e2b3e; color: #b9d0df; font: 600 12px var(--adm-heading); }
+.admin-layout .admin-section-editor .admin-section-table-thumb { width: 82px; height: 62px; border: 1px solid #3b5c70; border-radius: 12px; background: #0d293d; color: #a7c3d5; overflow: hidden; }
+.admin-layout .admin-section-editor .admin-section-table-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.admin-layout .admin-section-editor .admin-section-table-title { color: var(--adm-ink); font: 600 15px/1.35 var(--adm-heading); overflow-wrap: anywhere; }
+.admin-layout .admin-section-editor .admin-section-table-type { margin-top: 6px; color: #aac8db; font-size: 12px; line-height: 1.4; }
+.admin-layout .admin-section-editor .admin-section-table-detail { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 310px; white-space: normal; color: #bdd0dd; font-size: 13px; line-height: 1.6; overflow: hidden; }
+.admin-layout .admin-editor-reference { margin-top: 6px; color: #a9bfd0; }
+.admin-layout .admin-editor-reference summary { width: max-content; max-width: 100%; cursor: pointer; font-size: 11px; line-height: 1.7; }
+.admin-layout .admin-editor-reference code { display: block; max-width: 260px; padding: 8px 10px; margin-top: 5px; color: #c0d6e4; border: 1px solid #36596e; border-radius: 8px; background: #0d293d; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+.admin-layout .admin-section-editor .admin-section-table-actions { display: flex; align-items: center; gap: 7px; }
+.admin-layout .admin-section-editor .admin-section-table-actions .action-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 6px; width: auto; height: 36px; min-height: 36px; margin: 0; padding: 8px 10px; border: 1px solid transparent; border-radius: 9px; font: 600 12px/1 var(--adm-heading); cursor: pointer; }
+.admin-layout .admin-section-editor .admin-section-table-actions .move-btn { width: 32px; padding: 8px; border-color: #39647b; background: #17455b; color: #b2e3f5; }
+.admin-layout .admin-section-editor .admin-section-table-actions .move-btn:disabled { border-color: #2a4b61; background: #113348; color: #8cabbf; opacity: .5; cursor: not-allowed; }
+.admin-layout .admin-section-editor .admin-section-table-actions .edit-btn { color: #b4e3f4; background: #174b63; border-color: #3d728a; }
+.admin-layout .admin-section-editor .admin-section-table-actions .del-btn { color: #ffc0cc; background: #482d40; border-color: #754354; }
+.admin-layout .admin-section-editor .admin-section-table-actions .edit-btn:hover { background: #205e78; }
+.admin-layout .admin-section-editor .admin-section-table-actions .del-btn:hover { background: #653346; }
+.admin-layout .admin-editor-reference summary:focus-visible { outline: 2px solid var(--adm-accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Simple fields share rows; long editorial fields keep the full reading width. */
+.admin-layout .admin-section-item-modal .admin-editor-form-grid,
+.admin-layout .admin-section-item-modal .admin-section-object-body.admin-editor-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; overflow: visible; }
+.admin-layout .admin-section-item-modal .admin-editor-form-grid > * { min-width: 0; }
+.admin-layout .admin-section-item-modal .admin-editor-form-grid > .admin-editor-field--wide { grid-column: 1 / -1; }
+.admin-layout .admin-section-item-modal .admin-editor-form-grid .modal-field { margin: 0; }
+.admin-layout .admin-section-item-modal .admin-editor-form-grid > .admin-section-object { border: 1px solid var(--adm-border); border-radius: 14px; overflow: hidden; }
+.admin-layout .admin-section-item-modal .admin-section-object-body.admin-editor-form-grid { padding: 20px; }
+.admin-layout .admin-section-item-modal .admin-section-object-header { padding: 15px 20px; }
+.admin-layout .admin-section-item-modal .admin-section-object-header h3 { font-size: 16px; }
+.admin-layout .admin-editor-map-label { color: var(--adm-ink); font: 600 14px var(--adm-heading); }
+.admin-layout .admin-section-item-modal .admin-boolean-field { width: 100%; }
+
+@media (max-width: 1180px) and (min-width: 1081px) {
+  .admin-layout .admin-section-editor .admin-editor-table th,
+  .admin-layout .admin-section-editor .admin-editor-table td { padding-inline: 12px; }
+  .admin-layout .admin-section-editor .admin-editor-table th:last-child,
+  .admin-layout .admin-section-editor .admin-editor-table td:last-child { width: 196px; padding-right: 16px; }
+  .admin-layout .admin-section-editor .admin-section-table-actions { flex-wrap: wrap; max-width: 180px; }
+}
+@media (max-width: 1080px) {
+  .admin-layout .admin-section-editor .admin-section-table-scroll { overflow: visible; }
+  .admin-layout .admin-section-editor .admin-editor-table { display: block; min-width: 0; }
+  .admin-layout .admin-section-editor .admin-editor-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
+  .admin-layout .admin-section-editor .admin-editor-table tbody { display: grid; gap: 14px; padding: 16px; }
+  .admin-layout .admin-section-editor .admin-editor-table tbody tr { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; grid-template-areas: "image title order" "detail detail detail" "actions actions actions"; gap: 14px; min-width: 0; padding: 16px; background: var(--adm-field); border: 1px solid #35596f; border-radius: 14px; }
+  .admin-layout .admin-section-editor .admin-editor-table.no-image tbody tr { grid-template-areas: "title title order" "detail detail detail" "actions actions actions"; }
+  .admin-layout .admin-section-editor .admin-editor-table td,
+  .admin-layout .admin-section-editor .admin-editor-table td:first-child,
+  .admin-layout .admin-section-editor .admin-editor-table td:last-child { display: block; width: auto; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; white-space: normal; background: transparent; }
+  .admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--order { grid-area: order; align-self: start; text-align: right; }
+  .admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--order::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--adm-muted); font-size: 10px; }
+  .admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--image { grid-area: image; }
+  .admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--title { grid-area: title; align-self: center; min-width: 0; }
+  .admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--detail { grid-area: detail; padding-top: 12px; border-top: 1px solid #27485e; }
+  .admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--detail::before { content: attr(data-label); display: block; margin-bottom: 5px; color: #97b6ca; font: 600 10px var(--adm-heading); letter-spacing: .06em; text-transform: uppercase; }
+  .admin-layout .admin-section-editor .admin-editor-table .admin-editor-cell--actions { grid-area: actions; padding-top: 13px; border-top: 1px solid #27485e; }
+  .admin-layout .admin-section-editor .admin-section-table-thumb { width: 68px; height: 60px; }
+  .admin-layout .admin-section-editor .admin-section-table-detail { max-width: none; -webkit-line-clamp: 3; }
+  .admin-layout .admin-section-editor .admin-section-table-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; width: 100%; max-width: none; gap: 8px; }
+  .admin-layout .admin-section-editor .admin-section-table-actions .action-btn { height: 44px; min-height: 44px; padding: 10px 12px; font-size: 12px; }
+  .admin-layout .admin-section-editor .admin-section-table-actions .move-btn { width: 44px; padding: 10px; }
+}
+@media (max-width: 600px) {
+  .admin-layout .admin-section-editor .admin-section-group-header { padding: 18px 16px; gap: 12px; }
+  .admin-layout .admin-section-editor .admin-section-group-title { font-size: 16px; }
+  .admin-layout .admin-section-editor .admin-editor-table tbody { padding: 12px; gap: 12px; }
+  .admin-layout .admin-section-editor .admin-editor-table tbody tr { padding: 13px; gap: 12px; }
+  .admin-layout .admin-section-editor .admin-section-table-title { font-size: 15px; }
+  .admin-layout .admin-section-editor .admin-section-table-actions { justify-content: space-between; gap: 6px; }
+  .admin-layout .admin-section-editor .admin-section-table-actions .action-btn { padding-inline: 10px; }
+  .admin-layout .admin-section-editor .admin-section-table-actions .move-btn { width: 44px; }
+  .admin-layout .admin-section-item-modal .admin-editor-form-grid,
+  .admin-layout .admin-section-item-modal .admin-section-object-body.admin-editor-form-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .admin-layout .admin-section-item-modal .admin-section-object-body.admin-editor-form-grid { padding: 16px; }
+}

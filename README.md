@@ -1,11 +1,75 @@
 # Promoweapp web y móvil
 
-Este repositorio incluye la app Expo en [mobile/](mobile/), la web React en [src/](src/) y las Cloud Functions en [functions/](functions/). Clona el repositorio completo, ya que la app utiliza código de catálogo compartido con la web.
+Este repositorio incluye la app Expo en [mobile/](mobile/), el frontend web actual reconstruido en [frontend/](frontend/) y el backend Firebase común en [functions/](functions/). Clona el repositorio completo: la app conserva imports de catálogo compartido en [src/](src/). Esa carpeta heredada se preserva como código compartido; ya no es el punto de entrada de la web actual.
+
+## Web actual y entorno común de verificación
+
+La entrega del 3 de diciembre de 2026 integra la web reconstruida y la app Expo con el backend canónico. En producción, [el portal](https://promoweapp.web.app/) y [la app para navegador](https://promoweapp.web.app/app/) comparten Firebase Hosting. `npm run dev`, `npm run build` y `npm run preview` delegan a Vite. `npm run build:hosting` prepara ambos clientes web para Firebase.
+
+Con Node.js 22.12 o posterior:
+
+```sh
+npm ci --ignore-scripts
+npm run install:web
+npm --prefix functions ci --ignore-scripts
+npm run build
+npm run dev
+```
+
+Para preparar un entorno ficticio `demo-promoweapp`, primero ejecuta:
+
+```sh
+npm run prepare:demo
+npm run emulators
+```
+
+`prepare:demo` crea secretos aleatorios exclusivamente locales y conserva los que ya existen. No crea configuración de producción ni imprime sus valores. El arranque usa Java 21 y la configuración común `firebase.emulators.json`.
+
+En otra terminal, únicamente cuando quieras poblar un entorno de ensayo nuevo:
+
+```sh
+npm run seed:emulators
+```
+
+El sembrado utiliza seis módulos y cuentas ficticias. No lo repitas durante una sesión de QA existente: reemplaza el catálogo de ensayo y puede invalidar las evidencias en curso. Las cuentas locales quedan fuera de Git en `recovery/private/`.
+
+En PowerShell, la web de ensayo se abre con una variable limitada al proceso local:
+
+```powershell
+$env:VITE_USE_FIREBASE_EMULATORS='true'
+npm --prefix frontend run dev -- --port 5187 --strictPort
+# Al terminar el servidor y antes de compilar para producción:
+Remove-Item Env:VITE_USE_FIREBASE_EMULATORS -ErrorAction SilentlyContinue
+```
+
+Abre `http://127.0.0.1:5187`. El cliente rechaza utilizar emuladores fuera de loopback. Opcionalmente puedes poner `VITE_USE_FIREBASE_EMULATORS=true` en `frontend/.env.development.local`, que no se versiona y Vite solo carga en desarrollo; no uses un `.env.local` genérico para fijar este indicador ni lo añadas al comando de compilación de producción.
+
+La app Expo activa el mismo entorno mediante `EXPO_PUBLIC_USE_FIREBASE_EMULATORS=true`, limitado al proceso de desarrollo; el host local se configura según `mobile/.env.example`. Un dispositivo físico necesita la dirección LAN del ordenador de pruebas y emuladores expuestos expresamente a esa red; loopback corresponde al propio dispositivo y no acredita una conexión física. El catálogo normal utiliza la configuración Firebase pública del entorno acordado; las pruebas descritas aquí requieren el proyecto demo.
+
+```powershell
+$env:EXPO_PUBLIC_USE_FIREBASE_EMULATORS='true'
+npm --prefix mobile start
+# Al terminar Expo:
+Remove-Item Env:EXPO_PUBLIC_USE_FIREBASE_EMULATORS -ErrorAction SilentlyContinue
+```
+
+Los parámetros públicos de reCAPTCHA y Web Push se documentan en [frontend/.env.example](frontend/.env.example). Sus secretos pertenecen a Functions; no deben copiarse al cliente. Los archivos `.env`, credenciales y datos privados de ensayo quedan excluidos de esta entrega.
+
+```sh
+npm run test:web
+npm run test:backend
+npm run test:mobile
+npm run typecheck:mobile
+```
+
+Los recorridos editoriales, reglas, servicios y evidencias están en [docs/shared-flows/](docs/shared-flows/). `test:shared-services` y `test:rule-hardening` requieren emuladores preparados y cuentas ficticias locales; no ejecutan pruebas contra producción. Los scripts heredados `test:unit`, `test:rules` y `test:e2e` se conservan para sus consumidores anteriores y no sustituyen la matriz de integración de esta entrega.
+
+La app Expo usa su propio paquete `mobile/`. La envoltura Capacitor heredada se conserva por compatibilidad y ahora toma el mismo resultado `frontend/dist`; no acredita builds ni recepción push en Android o iOS. Los siguientes apartados históricos describen la versión anterior y deben contrastarse con el contrato común actual antes de utilizarlos para desplegar.
 
 ## Ejecutar la app móvil
 
 1. Usa Node.js 22 o posterior y una versión de Expo Go compatible con el SDK indicado en [mobile/package.json](mobile/package.json).
-2. Copia [mobile/.env.example](mobile/.env.example) a mobile/.env.local y completa la configuración pública de Firebase del entorno acordado con el equipo. El arranque también puede tomar estas variables de un .env en la raíz.
+2. La configuración pública de Promoweapp se carga por defecto. Para usar otro entorno, copia [mobile/.env.example](mobile/.env.example) a `mobile/.env.local` y completa sus valores. Activa los emuladores para trabajar con cuentas y contenido ficticios.
 3. En la carpeta mobile, ejecuta:
 
    ~~~sh

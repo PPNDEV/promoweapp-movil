@@ -1,0 +1,16 @@
+✔ actualiza la marca heredada en la portada y conserva la URL original (2.1525ms)
+✔ adapta únicamente las listas conocidas y conserva la isla (0.592ms)
+✔ combina contenido editorial y publicaciones individuales (0.8412ms)
+✔ adapta patrimonio de eventos sin convertir textos editoriales (0.296ms)
+✔ oculta active o activo false y conserva registros legacy (0.1825ms)
+✔ usa la traducción solicitada y vuelve al español del registro (0.2124ms)
+✔ la portada conserva solo registros activos con imagen (0.1943ms)
+✔ la portada muestra una sola diapositiva por id al combinar sus fuentes (0.4811ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.2486

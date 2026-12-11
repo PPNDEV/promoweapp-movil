@@ -1,12 +1,30 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
-const { createHash } = require("node:crypto");
+const { FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { getRtdb } = require("./lib/rtdb");
 const { logAdminAction } = require("./lib/audit");
+const { assertDocumentId, assertRole, assertNewUserCredentials } = require("./lib/adminValidation");
+const { getAllowedOrigins } = require("./lib/httpUtils");
+const { updateUserAccessProfile } = require("./lib/adminAccounts");
+const { refreshUserAccess } = require("./lib/accessProjection");
+const {
+  SUBMISSION_STATES, assertSubmissionId, assertSafeKey, submissionKey,
+  submissionEntry, receiptResponse, submitEditorListing, decideEditorSubmission, adoptLegacySubmissions,
+} = require("./lib/editorialSubmissions");
+const { projectEditorSubmission } = require("./lib/editorialProjection");
+const { moderateReview } = require("./lib/reviewModeration");
+const { deleteSurveyRecord } = require("./lib/surveyDeletion");
+const {
+  SECTION_NODES, MAX_TARGET_VERSIONS, contentRevision, assertExpectedRevision,
+  contentTarget, publicTarget, decodeSnapshot, versionMetadata, commitContent,
+  conflictError, getPath, setPath,
+} = require("./lib/publicationHistory");
 const {
   sanitizeItemData,
   isFirebaseStorageUrl,
+  sanitizeGoogleMapsUrl,
+  sanitizeLodgingPrice,
   NODE_FIELDS,
 } = require("./lib/adminSchema");
 const {
@@ -18,6 +36,7 @@ const {
 } = require("./lib/adminAuth");
 
 const db = admin.firestore();
+const allowedOrigins = getAllowedOrigins();
 const CONTENT_NODES = new Set(Object.keys(NODE_FIELDS));
 const CONTENT_KINDS = new Set(["collection", "listing"]);
 
@@ -35,8 +54,8 @@ function normalizeContentKind(kind, role) {
 }
 
 function assertValidContentId(id) {
-  if (!id) return;
-  if (typeof id !== "string" || /[.#$\[\]/]/.test(id) || id.length > 120) {
+  if (id == null || id === "") return;
+  if (typeof id !== "string" || /[.#$\[\]/\x00-\x1f\x7f]/.test(id) || id.length > 120) {
     throw new HttpsError("invalid-argument", "ID de contenido inválido.");
   }
 }
@@ -67,22 +86,31 @@ function assertEditorOwnsExistingContent(role, uid, snapshot, action) {
   }
 }
 
-function applyOwnershipMetadata(payload, snapshot, request) {
+function applyOwnershipMetadata(payload, snapshot, request, timestamp = Date.now()) {
   const existing = snapshot.exists() ? snapshot.val() || {} : null;
   const uid = request.auth?.uid;
 
-  payload.updatedAt = admin.database.ServerValue.TIMESTAMP;
+  payload.updatedAt = timestamp;
   payload.updatedByUid = uid;
 
   if (existing) {
-    payload.createdAt = existing.createdAt || admin.database.ServerValue.TIMESTAMP;
+    payload.createdAt = existing.createdAt || timestamp;
     payload.ownerUid = existing.ownerUid || uid;
     return payload;
   }
 
-  payload.createdAt = admin.database.ServerValue.TIMESTAMP;
+  payload.createdAt = timestamp;
   payload.ownerUid = uid;
   return payload;
+}
+
+async function requesterActor(request) {
+  const profile = await db.collection("usersPublic").doc(request.auth.uid).get();
+  return { uid: request.auth.uid, name: String(profile.data()?.displayName || request.auth.uid).slice(0, 120) };
+}
+
+function valueSnapshot(value) {
+  return { exists: () => value !== null, val: () => value };
 }
 
 /**
@@ -90,82 +118,35 @@ function applyOwnershipMetadata(payload, snapshot, request) {
  * Se guardan en `contentPending` con estado "pendiente" hasta que el admin las
  * apruebe. Al editar una publicación aprobada, la original permanece pública.
  */
-async function submitEditorPendingContent({
-  request,
-  kind,
-  nodeKey,
-  id,
-  payload,
-  submissionId,
-}) {
-  const uid = request.auth?.uid;
-  const contentNodeRef = getRtdb(admin).ref(getContentNodePath(kind, nodeKey));
-
-  let targetId = id;
-  let isEdit = false;
-
-  if (targetId) {
-    const existingSnapshot = await contentNodeRef.child(targetId).get();
-    if (existingSnapshot.exists()) {
-      assertEditorOwnsExistingContent(
-        ROLE_EDITOR,
-        uid,
-        existingSnapshot,
-        "editar",
-      );
-      isEdit = true;
-    }
-  } else {
-    targetId = contentNodeRef.push().key;
+async function projectReceipt(record) {
+  try {
+    await projectEditorSubmission({ db, record });
+  } catch {
+    // The RTDB receipt remains durable; the retryable trigger and owner read
+    // repair this view without making a client discard a recoverable draft.
+    logger.warn("editorial.projection.pending", { code: "EDITORIAL_PROJECTION_RETRY", correlationId: record.pendingId });
   }
+}
 
-  const queue = getRtdb(admin).ref("contentPending");
-  const pendingRef = submissionId
-    ? queue.child(createHash("sha256").update(`${uid}:${submissionId}`).digest("hex"))
-    : queue.push();
-  const pending = {
-    kind,
-    nodeKey,
-    targetId,
-    isEdit,
-    estado: "pendiente",
-    data: payload,
-    ownerUid: uid,
-    createdAt: admin.database.ServerValue.TIMESTAMP,
-  };
-  if (submissionId) {
-    const receipt = await pendingRef.transaction((current) =>
-      current == null ? pending : undefined,
-    );
-    if (!receipt.committed) {
-      const previous = receipt.snapshot.val() || (await pendingRef.get()).val();
-      return { success: true, pending: previous?.estado === "pendiente", id: previous?.targetId };
-    }
-  } else {
-    await pendingRef.set(pending);
-  }
-
-  await logAdminAction(
-    { db, FieldValue: admin.firestore.FieldValue, logger },
-    uid,
-    "content.submit",
-    { kind, nodeKey, targetId, pendingId: pendingRef.key },
-  );
-
-  return { success: true, pending: true, id: targetId };
+async function submitEditorPendingContent(input) {
+  const result = await submitEditorListing({
+    ...input, database: getRtdb(admin), uid: input.request.auth.uid,
+    submissionId: input.request.data?.submissionId,
+    hasExpectedRevision: Object.hasOwn(input.request.data || {}, "expectedRevision"),
+  });
+  await projectReceipt(result.record);
+  return result.receipt;
 }
 
 exports.adminUpsertContent = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
     const role = await verifyRole(db, request.auth?.uid, [
       ROLE_ADMIN,
       ROLE_EDITOR,
-    ]);
+    ], request.auth?.token);
     const { nodeKey, itemData, id, submissionId } = request.data || {};
-    if (submissionId != null && (typeof submissionId !== "string" || !/^[a-zA-Z0-9_-]{16,64}$/.test(submissionId))) {
-      throw new HttpsError("invalid-argument", "Identificador de envío inválido.");
-    }
+    assertSubmissionId(submissionId);
     if (!nodeKey || !itemData) {
       throw new HttpsError("invalid-argument", "Faltan parámetros requeridos.");
     }
@@ -186,6 +167,8 @@ exports.adminUpsertContent = onCall(
       );
     }
     const payload = sanitizeItemData(nodeKey, itemData);
+    const expectedRevision = role === ROLE_EDITOR && !Object.hasOwn(request.data || {}, "expectedRevision")
+      ? null : assertExpectedRevision(request.data);
 
     if (role === ROLE_EDITOR) {
       return submitEditorPendingContent({
@@ -194,34 +177,23 @@ exports.adminUpsertContent = onCall(
         nodeKey,
         id,
         payload,
-        submissionId,
+        expectedRevision,
       });
     }
 
     const nodeRef = getRtdb(admin).ref(getContentNodePath(kind, nodeKey));
-    let targetRef;
-    let targetId = id;
+    const targetId = id || nodeRef.push().key;
 
-    if (targetId) {
-      targetRef = nodeRef.child(targetId);
-    } else {
-      targetRef = nodeRef.push();
-      targetId = targetRef.key;
-    }
-
-    const existingSnapshot = await targetRef.get();
-    assertEditorOwnsExistingContent(
-      role,
-      request.auth?.uid,
-      existingSnapshot,
-      "editar",
-    );
-    applyOwnershipMetadata(payload, existingSnapshot, request);
-    payload.id = targetId;
-
-    await targetRef.set(payload);
+    const result = await commitContent({
+      database: getRtdb(admin), target: contentTarget({ kind, nodeKey, id: targetId }),
+      expectedRevision, actor: await requesterActor(request), action: "content.upsert",
+      transform: (before, root, timestamp) => {
+        const next = { ...payload, id: targetId };
+        return applyOwnershipMetadata(next, valueSnapshot(before), request, timestamp);
+      },
+    });
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth?.uid,
       "content.upsert",
       {
@@ -230,7 +202,7 @@ exports.adminUpsertContent = onCall(
         id: targetId,
       },
     );
-    return { success: true, id: targetId };
+    return { ...result, id: targetId };
   },
 );
 
@@ -240,23 +212,6 @@ exports.adminUpsertContent = onCall(
 // (p. ej. gastronomia = { jambeli: [...], sanGregorio: [...] }). Esta función
 // guarda el nodo completo de una sola vez. Solo administradores.
 // ---------------------------------------------------------------------------
-const SECTION_NODES = new Set([
-  "actividades",
-  "blog",
-  "comoLlegar",
-  "destinos",
-  "gastronomia",
-  "hospedajes",
-  "floraFauna",
-  "eventos",
-  "cooperativas",
-  "galeria",
-  "heroSlides",
-  "paquetes",
-  "portada",
-  "siteSettings",
-]);
-
 const MAX_SECTION_DEPTH = 8;
 const MAX_ARRAY_ITEMS = 500;
 const MAX_OBJECT_KEYS = 200;
@@ -271,10 +226,30 @@ function sanitizeRichString(value) {
     .slice(0, MAX_STRING_LENGTH);
 }
 
-function sanitizeSectionValue(value, depth = 0, fieldName = "") {
+function previousArrayEntry(entry, index, previous) {
+  if (!previous || typeof previous !== "object") return null;
+  const entries = Object.entries(previous);
+  if (entry && typeof entry === "object" && !Array.isArray(entry) && entry.id != null) {
+    const matches = entries.filter(([key, old]) => old && typeof old === "object"
+      && (old.id === entry.id || (!Array.isArray(previous) && !/^(0|[1-9]\d*)$/.test(key)
+        && old.id == null && key === entry.id)));
+    if (matches.length !== 1) return null;
+    const [key, old] = matches[0];
+    return old.id == null && key === entry.id ? { ...old, id: entry.id } : old;
+  }
+  const old = Object.hasOwn(previous, index) ? previous[index] : null;
+  // Positional rows without IDs have no stable identity. Permit only an
+  // unchanged subtree, rather than transferring a legacy URL to another row.
+  return contentRevision(entry) === contentRevision(old) ? old : null;
+}
+
+function sanitizeSectionValue(value, depth = 0, fieldName = "", previous = null, lodgingDetails = false) {
   if (depth > MAX_SECTION_DEPTH) {
     return null;
   }
+
+  if (lodgingDetails && fieldName === "precio") return sanitizeLodgingPrice(value, previous);
+  if (lodgingDetails && fieldName === "mapsUrl") return sanitizeGoogleMapsUrl(value, previous) || null;
 
   if (typeof value === "string") {
     const sanitized = sanitizeRichString(value);
@@ -293,7 +268,8 @@ function sanitizeSectionValue(value, depth = 0, fieldName = "") {
         "galeria",
         "gallery",
       ].includes(fieldName) &&
-      !isFirebaseStorageUrl(sanitized)
+      !isFirebaseStorageUrl(sanitized) &&
+      sanitized !== previous
     ) {
       throw new HttpsError(
         "invalid-argument",
@@ -311,16 +287,21 @@ function sanitizeSectionValue(value, depth = 0, fieldName = "") {
   if (Array.isArray(value)) {
     return value
       .slice(0, MAX_ARRAY_ITEMS)
-      .map((entry) => sanitizeSectionValue(entry, depth + 1, fieldName))
+      .map((entry, index) => sanitizeSectionValue(entry, depth + 1, fieldName,
+        previousArrayEntry(entry, index, previous), lodgingDetails))
       .filter((entry) => entry !== null && entry !== undefined);
   }
   if (value && typeof value === "object") {
+    const previousObject = previous && typeof previous === "object"
+      && !Array.isArray(previous) && (value.id ?? null) === (previous.id ?? null) ? previous : null;
     const out = {};
     let count = 0;
     for (const [key, val] of Object.entries(value)) {
       if (count >= MAX_OBJECT_KEYS) break;
       if (!/^[a-zA-Z0-9_-]{1,60}$/.test(key)) continue;
-      const sanitized = sanitizeSectionValue(val, depth + 1, key);
+      if (["__proto__", "constructor", "prototype", "hasOwnProperty"].includes(key)) continue;
+      const sanitized = sanitizeSectionValue(val, depth + 1, key,
+        previousObject && Object.hasOwn(previousObject, key) ? previousObject[key] : null, lodgingDetails);
       if (sanitized !== null && sanitized !== undefined) {
         out[key] = sanitized;
         count += 1;
@@ -332,11 +313,11 @@ function sanitizeSectionValue(value, depth = 0, fieldName = "") {
 }
 
 exports.adminUpsertSection = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
 
-    const { nodeKey, data } = request.data;
+    const { nodeKey, data } = request.data || {};
     if (!nodeKey || typeof data !== "object" || data === null) {
       throw new HttpsError("invalid-argument", "Faltan parámetros requeridos.");
     }
@@ -359,30 +340,38 @@ exports.adminUpsertSection = onCall(
       );
     }
 
-    const sanitized = sanitizeSectionValue(data);
-    if (!sanitized || typeof sanitized !== "object") {
-      throw new HttpsError("invalid-argument", "Contenido inválido.");
-    }
-
-    await getRtdb(admin).ref(`content/${nodeKey}`).set(sanitized);
+    const result = await commitContent({
+      database: getRtdb(admin), target: contentTarget({ kind: "section", nodeKey }),
+      expectedRevision: assertExpectedRevision(request.data),
+      actor: await requesterActor(request), action: "content.section.upsert",
+      transform: (before) => {
+        // Validate URL changes against the very snapshot protected by CAS.
+        // Existing legacy images may remain, but cannot be introduced or moved
+        // to a different publication/field by this exception.
+        const sanitized = sanitizeSectionValue(data, 0, "", before, nodeKey === "hospedajes");
+        if (!sanitized || typeof sanitized !== "object") {
+          throw new HttpsError("invalid-argument", "Contenido inválido.");
+        }
+        return sanitized;
+      },
+    });
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth?.uid,
       "content.section.upsert",
       { nodeKey },
     );
 
-    return { success: true };
+    return result;
   },
 );
 
 exports.adminDeleteContent = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
     const role = await verifyRole(db, request.auth?.uid, [
       ROLE_ADMIN,
-      ROLE_EDITOR,
-    ]);
+    ], request.auth?.token);
     const { nodeKey, id } = request.data || {};
     if (!nodeKey || !id) {
       throw new HttpsError("invalid-argument", "Faltan parámetros requeridos.");
@@ -403,20 +392,18 @@ exports.adminDeleteContent = onCall(
         "Los editores solo pueden eliminar publicaciones individuales propias.",
       );
     }
-    const targetRef = getRtdb(admin).ref(
-      `${getContentNodePath(kind, nodeKey)}/${id}`,
-    );
-    const existingSnapshot = await targetRef.get();
-    assertEditorOwnsExistingContent(
-      role,
-      request.auth?.uid,
-      existingSnapshot,
-      "eliminar",
-    );
-
-    await targetRef.remove();
+    const result = await commitContent({
+      database: getRtdb(admin), target: contentTarget({ kind, nodeKey, id }),
+      expectedRevision: assertExpectedRevision(request.data),
+      actor: await requesterActor(request), action: "content.delete",
+      transform: (before) => {
+        if (before === null) throw new HttpsError("not-found", "La publicación ya no existe.");
+        assertEditorOwnsExistingContent(role, request.auth.uid, valueSnapshot(before), "eliminar");
+        return null;
+      },
+    });
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth?.uid,
       "content.delete",
       {
@@ -425,7 +412,7 @@ exports.adminDeleteContent = onCall(
         id,
       },
     );
-    return { success: true };
+    return result;
   },
 );
 
@@ -434,145 +421,198 @@ exports.adminDeleteContent = onCall(
  * Mueve el contenido de `contentPending` al nodo público `content`.
  */
 exports.aprobarPublicacion = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
-    const pendingId = String(request.data?.pendingId || "").trim();
-    if (!pendingId) {
-      throw new HttpsError("invalid-argument", "Falta el ID de la publicación.");
-    }
-
-    const pendingRef = getRtdb(admin).ref(`contentPending/${pendingId}`);
-    const pendingSnapshot = await pendingRef.get();
-    if (!pendingSnapshot.exists()) {
-      throw new HttpsError("not-found", "La publicación pendiente no existe.");
-    }
-
-    const pending = pendingSnapshot.val() || {};
-    if (pending.estado !== "pendiente") {
-      throw new HttpsError("failed-precondition", "La publicación ya fue revisada.");
-    }
-    const { nodeKey, targetId, data, ownerUid } = pending;
-    const kind = normalizeContentKind(pending.kind || "listing", ROLE_EDITOR);
-    if (!CONTENT_NODES.has(nodeKey) || !targetId || !data) {
-      throw new HttpsError(
-        "failed-precondition",
-        "La publicación pendiente está incompleta.",
-      );
-    }
-
-    assertValidContentId(targetId);
-    const targetPath = `${getContentNodePath(kind, nodeKey)}/${targetId}`;
-    const targetRef = getRtdb(admin).ref(targetPath);
-    const existingSnapshot = await targetRef.get();
-    assertEditorOwnsExistingContent(ROLE_EDITOR, ownerUid, existingSnapshot, "editar");
-    const decision = await pendingRef.transaction((current) => {
-      if (!current) return null;
-      if (current.estado !== "pendiente") return undefined;
-      return { ...current, moderationDecision: "approve" };
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+    const input = request.data || {};
+    const result = await decideEditorSubmission({
+      database: getRtdb(admin), pendingId: input.pendingId,
+      actor: await requesterActor(request), decision: "approve",
+      hasExpectedRevision: Object.hasOwn(input, "expectedRevision"),
+      expectedRevision: Object.hasOwn(input, "expectedRevision") ? assertExpectedRevision(input) : undefined,
     });
-    if (!decision.committed || !decision.snapshot.exists()) {
-      throw new HttpsError("failed-precondition", "La publicación ya fue revisada.");
-    }
-    const payload = { ...data };
-
-    payload.updatedAt = admin.database.ServerValue.TIMESTAMP;
-    payload.updatedByUid = request.auth.uid;
-
-    if (existingSnapshot.exists()) {
-      const existing = existingSnapshot.val() || {};
-      payload.createdAt = existing.createdAt || admin.database.ServerValue.TIMESTAMP;
-      payload.ownerUid = existing.ownerUid || ownerUid;
-    } else {
-      payload.createdAt = admin.database.ServerValue.TIMESTAMP;
-      payload.ownerUid = ownerUid;
-    }
-    payload.id = targetId;
-
-    await getRtdb(admin).ref().update({
-      [targetPath]: payload,
-      [`contentPending/${pendingId}`]: {
-        ...pending,
-        estado: "aprobado",
-        reviewedAt: admin.database.ServerValue.TIMESTAMP,
-      },
-    });
-    await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
-      request.auth.uid,
-      "content.approve",
-      { kind, nodeKey, targetId, pendingId },
-    );
-
-    return { success: true };
+    await projectReceipt(result.record);
+    return result.receipt;
   },
 );
 
-/**
- * RF-ADM-01: el administrador rechaza (descarta) una publicación pendiente.
- * La publicación original aprobada, si existía, permanece intacta.
- */
 exports.rechazarPublicacion = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
-    const pendingId = String(request.data?.pendingId || "").trim();
-    if (!pendingId) {
-      throw new HttpsError("invalid-argument", "Falta el ID de la publicación.");
-    }
-
-    const pendingRef = getRtdb(admin).ref(`contentPending/${pendingId}`);
-    const reason = String(request.data?.reason || "").trim().slice(0, 500);
-    const decision = await pendingRef.transaction((pending) => {
-      if (!pending) return null;
-      if (pending.estado !== "pendiente" || pending.moderationDecision === "approve") {
-        return undefined;
-      }
-      return {
-        ...pending,
-        estado: "rechazado",
-        reason: reason || "La publicación requiere correcciones. Contacta con la administración.",
-        reviewedAt: admin.database.ServerValue.TIMESTAMP,
-      };
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+    const result = await decideEditorSubmission({
+      database: getRtdb(admin), pendingId: request.data?.pendingId,
+      actor: await requesterActor(request), decision: "reject", reason: request.data?.reason,
     });
-    if (!decision.committed || !decision.snapshot.exists()) {
-      throw new HttpsError("failed-precondition", "La publicación ya fue revisada o se está aprobando.");
-    }
-    await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
-      request.auth.uid,
-      "content.reject",
-      { pendingId },
-    );
-
-    return { success: true };
+    await projectReceipt(result.record);
+    return result.receipt;
   },
 );
 
-exports.editorListSubmissions = onCall({ region: "us-central1" }, async (request) => {
-  const uid = request.auth?.uid;
-  await verifyRole(db, uid, [ROLE_EDITOR]);
-  const snapshot = await getRtdb(admin).ref("contentPending")
-    .orderByChild("ownerUid").equalTo(uid).get();
-  const submissions = [];
-  snapshot.forEach((child) => {
-    const { nodeKey, targetId, estado, data, reason, createdAt, reviewedAt } = child.val();
-    submissions.push({ id: child.key, nodeKey, targetId, estado, data, reason: reason || "", createdAt, reviewedAt: reviewedAt || null });
-  });
-  return { submissions: submissions.sort((a, b) => b.createdAt - a.createdAt) };
-});
+async function ownSubmission(uid, input) {
+  assertSafeKey(uid, "Usuario");
+  const pendingId = input?.submissionId
+    ? submissionKey(uid, assertSubmissionId(input.submissionId)) : assertSafeKey(input?.pendingId, "ID de publicación");
+  const snapshot = await getRtdb(admin).ref(`contentSubmissions/${uid}/${pendingId}`).get();
+  const record = snapshot.val();
+  if (!record || record.ownerUid !== uid) throw new HttpsError("not-found", "El envío no existe para tu cuenta.");
+  await projectReceipt(record);
+  return record;
+}
 
-exports.adminCreateUser = onCall({ region: "us-central1" }, async (request) => {
-  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
-  const { email, password, displayName, role } = request.data;
+exports.editorGetSubmission = onCall(
+  { cors: allowedOrigins, region: "us-central1" },
+  async (request) => {
+    await verifyRole(db, request.auth?.uid, [ROLE_EDITOR], request.auth?.token);
+    const record = await ownSubmission(request.auth.uid, request.data);
+    return { submission: submissionEntry(record), receipt: receiptResponse(record) };
+  },
+);
+
+exports.editorListSubmissions = onCall(
+  { cors: allowedOrigins, region: "us-central1" },
+  async (request) => {
+    const uid = request.auth?.uid;
+    await verifyRole(db, uid, [ROLE_EDITOR], request.auth?.token);
+    const input = request.data || {};
+    const limit = input.limit ?? 20;
+    if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw new HttpsError("invalid-argument", "El límite debe estar entre 1 y 20.");
+    if (input.estado && !SUBMISSION_STATES.has(input.estado)) throw new HttpsError("invalid-argument", "Estado de envío inválido.");
+    if (input.nodeKey && !CONTENT_NODES.has(input.nodeKey)) throw new HttpsError("invalid-argument", "Módulo inválido.");
+    if (input.submissionId) {
+      const record = await ownSubmission(uid, input);
+      const entries = [submissionEntry(record)].filter(entry => (!input.estado || entry.estado === input.estado) && (!input.nodeKey || entry.nodeKey === input.nodeKey));
+      return { entries, submissions: entries, nextCursor: null };
+    }
+    assertSafeKey(uid, "Usuario");
+    if (input.cursor != null) assertSafeKey(input.cursor, "Cursor");
+    const legacy = (await getRtdb(admin).ref("contentPending").orderByChild("ownerUid").equalTo(uid).get()).val() || {};
+    await adoptLegacySubmissions({ database: getRtdb(admin), uid, records: Object.keys(legacy).map(pendingId => ({ pendingId })) });
+    const snapshot = await getRtdb(admin).ref(`contentSubmissions/${uid}`).get();
+    const records = Object.values(snapshot.val() || {}).filter(record => record.ownerUid === uid)
+      .filter(record => (!input.estado || record.estado === input.estado) && (!input.nodeKey || record.nodeKey === input.nodeKey))
+      .sort((a, b) => b.createdAt - a.createdAt || b.pendingId.localeCompare(a.pendingId));
+    const offset = input.cursor ? records.findIndex(record => record.pendingId === input.cursor) + 1 : 0;
+    if (input.cursor && offset === 0) throw new HttpsError("invalid-argument", "El cursor no corresponde a este historial filtrado.");
+    const page = records.slice(offset, offset + limit);
+    await Promise.all(page.map(projectReceipt));
+    const entries = page.map(submissionEntry);
+    return { entries, submissions: entries, nextCursor: offset + page.length < records.length ? page.at(-1).pendingId : null };
+  },
+);
+
+// Publication revisions are computed from the same snapshot returned to the
+// editor. Nothing private is added below the publicly readable /content node.
+exports.adminGetContentState = onCall(
+  { cors: allowedOrigins, region: "us-central1" },
+  async (request) => {
+    const role = await verifyRole(db, request.auth?.uid, [ROLE_ADMIN, ROLE_EDITOR], request.auth?.token);
+    const target = contentTarget(request.data);
+    if (role === ROLE_EDITOR && target.kind !== "listing") {
+      throw new HttpsError("permission-denied", "Los editores solo pueden consultar sus publicaciones individuales.");
+    }
+    const snapshot = await getRtdb(admin).ref(target.path).get();
+    const data = snapshot.val();
+    assertEditorOwnsExistingContent(role, request.auth.uid, snapshot, "consultar");
+    return { data, revision: contentRevision(data) };
+  },
+);
+
+exports.adminListContentHistory = onCall(
+  { cors: allowedOrigins, region: "us-central1" },
+  async (request) => {
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+    const input = request.data || {};
+    const target = input.nodeKey ? contentTarget(input) : null;
+    if (!target && (input.kind || input.id)) {
+      throw new HttpsError("invalid-argument", "Indica la sección del historial.");
+    }
+    const limit = input.limit ?? 20;
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new HttpsError("invalid-argument", "El límite del historial debe estar entre 1 y 100.");
+    }
+    const root = (await getRtdb(admin).ref().get()).val() || {};
+    const entries = Object.values(root.contentHistory || {})
+      .filter((entry) => !target || entry.targetKey === target.key)
+      .sort((a, b) => (b.sequence || 0) - (a.sequence || 0) || b.createdAt - a.createdAt || b.versionId.localeCompare(a.versionId))
+      .slice(0, limit).map(versionMetadata);
+    return {
+      entries, maxVersionsPerTarget: MAX_TARGET_VERSIONS,
+      ...(target ? { revision: contentRevision(getPath(root, target.path)) } : {}),
+    };
+  },
+);
+
+async function loadContentVersion(input) {
+  const target = contentTarget(input);
+  const versionId = input?.versionId;
+  if (typeof versionId !== "string" || !versionId) {
+    throw new HttpsError("invalid-argument", "Selecciona una versión del historial.");
+  }
+  assertValidContentId(versionId);
+  const root = (await getRtdb(admin).ref().get()).val() || {};
+  const entry = root.contentHistory?.[versionId];
+  if (!entry || entry.targetKey !== target.key) {
+    throw new HttpsError("not-found", "La versión no existe o ya salió del período de conservación.");
+  }
+  return { target, entry, revision: contentRevision(getPath(root, target.path)) };
+}
+
+exports.adminGetContentVersion = onCall(
+  { cors: allowedOrigins, region: "us-central1" },
+  async (request) => {
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+    const { entry, revision } = await loadContentVersion(request.data);
+    return {
+      revision,
+      version: {
+        ...versionMetadata(entry),
+        before: decodeSnapshot(entry.beforeSnapshot),
+        after: decodeSnapshot(entry.afterSnapshot),
+      },
+    };
+  },
+);
+
+exports.adminRestoreContentVersion = onCall(
+  { cors: allowedOrigins, region: "us-central1" },
+  async (request) => {
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+    const expectedRevision = assertExpectedRevision(request.data);
+    const restorePoint = request.data?.restorePoint || "after";
+    if (!["before", "after"].includes(restorePoint)) {
+      throw new HttpsError("invalid-argument", "Selecciona el estado anterior o posterior de la versión.");
+    }
+    const { target, entry } = await loadContentVersion(request.data);
+    const restored = decodeSnapshot(restorePoint === "before" ? entry.beforeSnapshot : entry.afterSnapshot);
+    const result = await commitContent({
+      database: getRtdb(admin), target, expectedRevision,
+      actor: await requesterActor(request), action: "content.restore",
+      restoredFrom: { versionId: entry.versionId, restorePoint },
+      transform: () => restored,
+    });
+    await logAdminAction({ db, FieldValue, logger }, request.auth.uid, "content.restore", {
+      ...publicTarget(target), versionId: result.versionId, restoredFrom: entry.versionId, restorePoint,
+    });
+    return result;
+  },
+);
+
+exports.adminCreateUser = onCall({ cors: allowedOrigins, region: "us-central1" }, async (request) => {
+  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+  const { email, password, displayName, role } = request.data || {};
+  assertNewUserCredentials({ email, password, displayName });
   const normalizedEmail = String(email || "")
     .trim()
     .toLowerCase();
   const normalizedDisplayName = String(displayName || "").trim();
-  const normalizedRole = normalizeRole(role);
+  const normalizedRole = assertRole(role);
 
   if (!normalizedEmail || !password || !normalizedDisplayName || !role) {
     throw new HttpsError("invalid-argument", "Faltan datos de usuario.");
+  }
+  if (normalizedRole === ROLE_ADMIN) {
+    throw new HttpsError("failed-precondition", "Crea la cuenta como visualizador y verifica su correo antes de asignar el rol administrador.");
   }
 
   let userRecord;
@@ -583,8 +623,8 @@ exports.adminCreateUser = onCall({ region: "us-central1" }, async (request) => {
       displayName: normalizedDisplayName,
     });
   } catch (e) {
-    logger.error("Error creating auth user", e);
-    throw new HttpsError("internal", e.message);
+    logger.error("user.create.failed", { code: "auth-user-create-failed" });
+    throw new HttpsError("internal", "No se pudo crear la cuenta.");
   }
 
   const uid = userRecord.uid;
@@ -592,9 +632,9 @@ exports.adminCreateUser = onCall({ region: "us-central1" }, async (request) => {
   try {
     await admin.auth().setCustomUserClaims(uid, { role: normalizedRole });
   } catch (e) {
-    logger.error("Error setting custom claims", e);
+    logger.error("user.claims.failed", { code: "auth-claims-write-failed" });
     await admin.auth().deleteUser(uid);
-    throw new HttpsError("internal", e.message);
+    throw new HttpsError("internal", "No se pudieron asignar los permisos de la cuenta.");
   }
 
 
@@ -607,21 +647,21 @@ exports.adminCreateUser = onCall({ region: "us-central1" }, async (request) => {
     displayName: normalizedDisplayName,
     role: normalizedRole,
     active: true,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   });
 
   batch.set(privateRef, {
     uid,
     email: normalizedEmail,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   });
 
   try {
     await batch.commit();
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth?.uid,
       "user.create",
       {
@@ -630,16 +670,17 @@ exports.adminCreateUser = onCall({ region: "us-central1" }, async (request) => {
       },
     );
   } catch (e) {
-    logger.error("Error creating Firestore user profile", e);
+    logger.error("user.profile.failed", { code: "profile-create-failed" });
     await admin
       .auth()
       .deleteUser(uid)
-      .catch((deleteError) => {
-        logger.warn(`Could not roll back auth user ${uid}`, deleteError);
+      .catch(() => {
+        logger.warn("user.rollback.failed", { code: "auth-user-rollback-failed" });
       });
-    throw new HttpsError("internal", e.message);
+    throw new HttpsError("internal", "No se pudo guardar el perfil de la cuenta.");
   }
 
+  await refreshUserAccess(uid);
   return {
     success: true,
     user: {
@@ -652,8 +693,8 @@ exports.adminCreateUser = onCall({ region: "us-central1" }, async (request) => {
   };
 });
 
-exports.adminListUsers = onCall({ region: "us-central1" }, async (request) => {
-  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+exports.adminListUsers = onCall({ cors: allowedOrigins, region: "us-central1" }, async (request) => {
+  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
 
   const authUsers = [];
   let pageToken;
@@ -701,6 +742,7 @@ exports.adminListUsers = onCall({ region: "us-central1" }, async (request) => {
           ? publicProfile.active
           : !authUser.disabled,
       disabled: Boolean(authUser.disabled),
+      emailVerified: authUser.emailVerified === true,
       deletedAt: privateProfile.deletedAt || publicProfile.deletedAt || null,
     };
   });
@@ -711,34 +753,41 @@ exports.adminListUsers = onCall({ region: "us-central1" }, async (request) => {
 });
 
 exports.adminUpdateUserRole = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
     const { uid, role } = request.data || {};
 
     if (!uid || !role) {
       throw new HttpsError("invalid-argument", "Faltan datos.");
     }
 
-    const normalizedRole = normalizeRole(role);
+    assertDocumentId(uid, "ID de usuario");
+    const normalizedRole = assertRole(role);
     const targetUser = await admin.auth().getUser(uid).catch(() => null);
     if (!targetUser) {
       throw new HttpsError("not-found", "El usuario no existe en Firebase Auth.");
     }
+    if (targetUser.disabled || (normalizedRole === ROLE_ADMIN && !targetUser.emailVerified)) {
+      throw new HttpsError("failed-precondition", "El usuario debe estar activo y tener el correo verificado para recibir privilegios administrativos.");
+    }
+    await updateUserAccessProfile({
+      db, authService: admin.auth(), uid, authUser: targetUser,
+      publicData: {
+        displayName: targetUser?.displayName || targetUser?.email || "Usuario",
+        role: normalizedRole,
+        active: true,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+    });
     await admin.auth().setCustomUserClaims(uid, {
       ...(targetUser.customClaims || {}),
       role: normalizedRole,
     });
-
-    await db.collection("usersPublic").doc(uid).set({
-      displayName: targetUser?.displayName || targetUser?.email || "Usuario",
-      role: normalizedRole,
-      active: true,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, { merge: true });
+    await refreshUserAccess(uid);
 
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth?.uid,
       "user.role.update",
       { uid, role: normalizedRole },
@@ -748,13 +797,14 @@ exports.adminUpdateUserRole = onCall(
   },
 );
 
-exports.adminDeleteUser = onCall({ region: "us-central1" }, async (request) => {
-  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
-  const { uid } = request.data;
+exports.adminDeleteUser = onCall({ cors: allowedOrigins, region: "us-central1" }, async (request) => {
+  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
+  const { uid } = request.data || {};
 
   if (!uid) {
     throw new HttpsError("invalid-argument", "Falta el ID del usuario.");
   }
+  assertDocumentId(uid, "ID de usuario");
 
   if (uid === request.auth.uid) {
     throw new HttpsError(
@@ -763,26 +813,20 @@ exports.adminDeleteUser = onCall({ region: "us-central1" }, async (request) => {
     );
   }
 
-  const batch = db.batch();
-  const publicRef = db.collection("usersPublic").doc(uid);
-  const privateRef = db.collection("usersPrivate").doc(uid);
-
-  batch.set(publicRef, {
-    active: false,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  }, { merge: true });
-
-  batch.set(privateRef, {
-    deletedAt: admin.firestore.FieldValue.serverTimestamp(),
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-  }, { merge: true });
+  const targetUser = await admin.auth().getUser(uid).catch(() => null);
+  if (!targetUser) throw new HttpsError("not-found", "El usuario no existe en Firebase Auth.");
+  await updateUserAccessProfile({
+    db, authService: admin.auth(), uid, authUser: targetUser,
+    publicData: { active: false, updatedAt: FieldValue.serverTimestamp() },
+    privateData: { deletedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() },
+  });
   await admin.auth().setCustomUserClaims(uid, { role: ROLE_VIEWER });
   await admin.auth().updateUser(uid, { disabled: true });
   await admin.auth().revokeRefreshTokens(uid);
+  await refreshUserAccess(uid);
 
-  await batch.commit();
   await logAdminAction(
-    { db, FieldValue: admin.firestore.FieldValue, logger },
+    { db, FieldValue, logger },
     request.auth?.uid,
     "user.delete",
     { uid },
@@ -790,11 +834,12 @@ exports.adminDeleteUser = onCall({ region: "us-central1" }, async (request) => {
   return { success: true };
 });
 
-exports.asignarRol = onCall({ region: "us-central1" }, async (request) => {
-  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+exports.asignarRol = onCall({ cors: allowedOrigins, region: "us-central1" }, async (request) => {
+  await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
 
-  const { targetUid, newRole } = request.data;
-  const normalizedRole = normalizeRole(newRole);
+  const { targetUid, newRole } = request.data || {};
+  assertDocumentId(targetUid, "ID de usuario");
+  const normalizedRole = assertRole(newRole);
 
   if (!targetUid || !normalizedRole) {
     throw new HttpsError(
@@ -804,21 +849,25 @@ exports.asignarRol = onCall({ region: "us-central1" }, async (request) => {
   }
 
   try {
-    // 1. Inyectar custom claim
-    await admin.auth().setCustomUserClaims(targetUid, { role: normalizedRole });
-
-    // 2. Sincronizar con usersPublic para la UI
     const targetUser = await admin.auth().getUser(targetUid).catch(() => null);
-
-    await db.collection("usersPublic").doc(targetUid).set({
-      displayName: targetUser?.displayName || targetUser?.email || "Usuario",
-      role: normalizedRole,
-      active: true,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, { merge: true });
+    if (!targetUser) throw new HttpsError("not-found", "El usuario no existe en Firebase Auth.");
+    if (targetUser.disabled || (normalizedRole === ROLE_ADMIN && !targetUser.emailVerified)) {
+      throw new HttpsError("failed-precondition", "El usuario debe estar activo y tener el correo verificado para recibir privilegios administrativos.");
+    }
+    await updateUserAccessProfile({
+      db, authService: admin.auth(), uid: targetUid, authUser: targetUser,
+      publicData: {
+        displayName: targetUser?.displayName || targetUser?.email || "Usuario",
+        role: normalizedRole,
+        active: true,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+    });
+    await admin.auth().setCustomUserClaims(targetUid, { ...targetUser.customClaims, role: normalizedRole });
+    await refreshUserAccess(targetUid);
 
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth.uid,
       "user.role.assign",
       { targetUid, role: normalizedRole }
@@ -826,8 +875,9 @@ exports.asignarRol = onCall({ region: "us-central1" }, async (request) => {
 
     return { success: true };
   } catch (e) {
-    logger.error("Error al asignar rol", e);
-    throw new HttpsError("internal", e.message);
+    if (e instanceof HttpsError) throw e;
+    logger.error("user.role.failed", { code: "user-role-write-failed" });
+    throw new HttpsError("internal", "No se pudo actualizar el rol.");
   }
 });
 
@@ -835,44 +885,37 @@ exports.asignarRol = onCall({ region: "us-central1" }, async (request) => {
 // porque las reglas de Firestore exigen el custom claim `role`, que el admin
 // semilla puede no tener; aquí se valida el rol contra el documento usersPublic.
 exports.adminDeleteSurvey = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
     const { id } = request.data || {};
 
     if (!id || typeof id !== "string") {
       throw new HttpsError("invalid-argument", "Falta el ID de la encuesta.");
     }
+    assertDocumentId(id, "ID de encuesta");
 
-    await db.collection("encuestas_satisfaccion").doc(id).delete();
-
-    await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
-      request.auth?.uid,
-      "survey.delete",
-      { id },
-    );
-
-    return { success: true };
+    return deleteSurveyRecord({ db, FieldValue, id, actorUid: request.auth.uid });
   },
 );
 
 // Borrado de mensajes de contacto. Misma razón que adminDeleteSurvey: las
 // reglas exigen el custom claim, así que el borrado pasa por el Admin SDK.
 exports.adminDeleteContactMessage = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
     const { id } = request.data || {};
 
     if (!id || typeof id !== "string") {
       throw new HttpsError("invalid-argument", "Falta el ID del mensaje.");
     }
+    assertDocumentId(id, "ID de mensaje");
 
     await db.collection("mensajes_contacto").doc(id).delete();
 
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth?.uid,
       "contact.delete",
       { id },
@@ -887,47 +930,43 @@ const REVIEW_STATES = ["pendiente", "aprobada", "rechazada"];
 // Moderación de reseñas: cambiar estado. Pasa por el Admin SDK para no depender
 // del custom claim que la regla isAdmin() exige.
 exports.adminUpdateReviewStatus = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
     const { id, estado } = request.data || {};
 
     if (!id || typeof id !== "string") {
       throw new HttpsError("invalid-argument", "Falta el ID de la reseña.");
     }
+    assertDocumentId(id, "ID de reseña");
 
     if (!REVIEW_STATES.includes(estado)) {
       throw new HttpsError("invalid-argument", "Estado de reseña inválido.");
     }
 
-    await db.collection("resenas_turisticas").doc(id).update({ estado });
-
-    await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
-      request.auth?.uid,
-      "review.status",
-      { id, estado },
-    );
-
-    return { success: true };
+    return moderateReview({
+      db, FieldValue, id, estado, reason: request.data?.reason,
+      expectedEstado: request.data?.expectedEstado, actorUid: request.auth.uid,
+    });
   },
 );
 
 // Borrado de reseñas turísticas vía Admin SDK.
 exports.adminDeleteReview = onCall(
-  { region: "us-central1" },
+  { cors: allowedOrigins, region: "us-central1" },
   async (request) => {
-    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN]);
+    await verifyRole(db, request.auth?.uid, [ROLE_ADMIN], request.auth?.token);
     const { id } = request.data || {};
 
     if (!id || typeof id !== "string") {
       throw new HttpsError("invalid-argument", "Falta el ID de la reseña.");
     }
+    assertDocumentId(id, "ID de reseña");
 
     await db.collection("resenas_turisticas").doc(id).delete();
 
     await logAdminAction(
-      { db, FieldValue: admin.firestore.FieldValue, logger },
+      { db, FieldValue, logger },
       request.auth?.uid,
       "review.delete",
       { id },
@@ -942,10 +981,14 @@ exports.adminDeleteReview = onCall(
 // Firestore pero no en el token) y mantiene el claim al día tras cambios de rol.
 // No permite escalar privilegios: el rol se toma de usersPublic, documento que
 // solo un administrador puede elevar.
-exports.sincronizarMiRol = onCall({ region: "us-central1" }, async (request) => {
+exports.sincronizarMiRol = onCall({ cors: allowedOrigins, region: "us-central1" }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) {
     throw new HttpsError("unauthenticated", "Debes iniciar sesión.");
+  }
+  if (!Number.isFinite(request.auth.token.auth_time)
+    || request.auth.token.auth_time <= Date.now() / 1000 - 86400) {
+    throw new HttpsError("unauthenticated", "La sesión ha caducado. Inicia sesión de nuevo.");
   }
 
   const snapshot = await db.collection("usersPublic").doc(uid).get();
@@ -959,12 +1002,23 @@ exports.sincronizarMiRol = onCall({ region: "us-central1" }, async (request) => 
   }
 
   const role = normalizeRole(data.role);
+  const authUser = await admin.auth().getUser(uid).catch(() => null);
+  if (!authUser || authUser.disabled) {
+    throw new HttpsError("permission-denied", "Usuario inactivo.");
+  }
+  const revokedBefore = Math.floor(Date.parse(authUser.tokensValidAfterTime || "") / 1000);
+  if (Number.isFinite(revokedBefore) && Number(request.auth.token.auth_time || 0) < revokedBefore) {
+    throw new HttpsError("unauthenticated", "La sesión ha caducado. Inicia sesión de nuevo.");
+  }
+  const requiresEmailVerification = role === ROLE_ADMIN && authUser.emailVerified !== true;
+  const claimRole = requiresEmailVerification ? ROLE_VIEWER : role;
   const currentClaim = request.auth.token.role || null;
-  const updated = currentClaim !== role;
+  const updated = currentClaim !== claimRole || request.auth.token.email_verified !== authUser.emailVerified;
 
   if (updated) {
-    await admin.auth().setCustomUserClaims(uid, { role });
+    await admin.auth().setCustomUserClaims(uid, { ...authUser.customClaims, role: claimRole });
   }
 
-  return { role, updated };
+  await refreshUserAccess(uid);
+  return { role, updated, emailVerified: authUser.emailVerified === true, requiresEmailVerification };
 });

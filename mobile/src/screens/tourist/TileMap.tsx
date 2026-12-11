@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import regionalMap from '../../../assets/gulf-of-guayaquil.json';
 import { moduleConfigs, TourismItem } from '../../services/tourismContent';
 import { useAppPalette } from '../../theme';
+import { clusterMapItems } from '../../services/mapClusters';
 
 const tileSize = 256;
 const tileUrl = process.env.EXPO_PUBLIC_MAP_TILE_URL;
@@ -31,6 +32,10 @@ export default function TileMap({ center, position, items, onSelect }: {
   const [zoom, setZoom] = useState(initialZoom);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const groups = useMemo(() => clusterMapItems(items,
+    360 / 2 ** zoom * Math.max(size.height, 256) / tileSize,
+    360 / 2 ** zoom * Math.max(size.width, 256) / tileSize), [items, zoom, size]);
+  const [selectedItem, setSelectedItem] = useState<TourismItem | null>(null);
   const landPath = useMemo(() => regionalMap.land.map((ring) =>
     ring.map(([longitude, latitude], index) => {
       const { x, y } = project(latitude, longitude, zoom);
@@ -73,14 +78,34 @@ export default function TileMap({ center, position, items, onSelect }: {
         }]}>{name}</Text>;
       })}
       {tiles}
-      {items.map((item) => {
-        const point = project(item.latitude, item.longitude, zoom);
-        return <Pressable key={`${item.type}:${item.id}`} accessibilityLabel={item.title}
-          style={[styles.marker, { left: point.x - left - 12, top: point.y - top - 12,
-            backgroundColor: moduleConfigs[item.type].color }]} onPress={() => onSelect(item)} />;
+      {groups.map((group) => {
+        const point = project(group.latitude, group.longitude, zoom);
+        const clustered = group.items.length > 1;
+        const item = group.items[0];
+        return <Pressable key={group.id} accessibilityRole="button" accessibilityLabel={clustered ? `${group.items.length} lugares agrupados. Toca para acercar.` : item.title}
+          style={[styles.marker, { left: point.x - left - 22, top: point.y - top - 22,
+            backgroundColor: clustered ? theme.primary : moduleConfigs[item.type].color }]} onPress={() => {
+              if (clustered) {
+                const factor = zoom < 20 ? 2 : 1;
+                setOffset({ x: (point.x - projected.x) * factor, y: (point.y - projected.y) * factor });
+                setZoom((value) => Math.min(20, value + 1));
+              } else setSelectedItem(item);
+            }}>
+          {clustered && <Text style={{ color: '#ffffff', fontWeight: '800' }}>{group.items.length}</Text>}
+        </Pressable>;
       })}
+      {!!selectedItem && <View style={[styles.placePreview, { backgroundColor: theme.card }]}>
+        <Image source={{ uri: selectedItem.image }} style={{ width: 72, height: 64, borderRadius: 8 }} />
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text style={{ color: theme.text, fontWeight: '800' }}>{selectedItem.title}</Text>
+          <Pressable accessibilityRole="button" onPress={() => onSelect(selectedItem)} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Text style={{ color: theme.accent }}>Ver ficha</Text>
+          </Pressable>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar ficha del mapa" onPress={() => setSelectedItem(null)} style={{ minWidth: 44, minHeight: 44 }}><Text style={{ color: theme.text }}>Cerrar</Text></Pressable>
+      </View>}
       {location && <View accessibilityLabel="Mi ubicación" style={[styles.marker, {
-        left: location.x - left - 12, top: location.y - top - 12, backgroundColor: '#0277bd',
+        left: location.x - left - 22, top: location.y - top - 22, backgroundColor: '#0277bd',
       }]} />}
       <View style={styles.controls}>
         <Text accessibilityRole="button" accessibilityLabel="Mover a la izquierda" style={controlStyle} onPress={() => setOffset(({ x, y }) => ({ x: x - 110, y }))}>←</Text>
@@ -101,7 +126,8 @@ export default function TileMap({ center, position, items, onSelect }: {
 const styles = StyleSheet.create({
   map: { flex: 1, overflow: 'hidden' },
   town: { position: 'absolute', fontSize: 11, fontWeight: '700', paddingHorizontal: 3 },
-  marker: { position: 'absolute', width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#fff' },
+  marker: { position: 'absolute', width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  placePreview: { position: 'absolute', left: 12, right: 12, bottom: 108, borderRadius: 12, padding: 12, flexDirection: 'row', gap: 10 },
   controls: { position: 'absolute', right: 8, top: '33%', gap: 3 },
   control: { textAlign: 'center', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6, fontSize: 19 },
   attribution: { position: 'absolute', left: 8, bottom: 108, borderRadius: 6, padding: 4, fontSize: 11 },

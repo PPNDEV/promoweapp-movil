@@ -1,0 +1,48 @@
+{
+  "checkedAt": "2026-12-03T20:47:56.904Z",
+  "projectId": "promoweapp",
+  "webMountPath": "/app/",
+  "productionBackend": "https://promoweapp.web.app",
+  "nodeVersion": "v24.21.0",
+  "expoWeb": {
+    "entry": "/app/_expo/static/js/web/index-afd4c81d1e82fe3e145ddbbe4f2ec909.js",
+    "assets": 31,
+    "htmlReferences": [
+      "/app/favicon.ico",
+      "/app/_expo/static/js/web/index-afd4c81d1e82fe3e145ddbbe4f2ec909.js"
+    ],
+    "artifacts": [
+      {
+        "path": "favicon.ico",
+        "bytes": 14510,
+        "sha256": "8184b2ca6c201c87bade03c6d01497e4cd1a416046ca8a48db0ae3c3c758fc8c"
+      },
+      {
+        "path": "_expo/static/js/web/index-afd4c81d1e82fe3e145ddbbe4f2ec909.js",
+        "bytes": 2857603,
+        "sha256": "fa2e948396d28dc5b666b68fb8dad3644f33f9c218270f86a886e1c9ac9a8c98"
+      }
+    ]
+  },
+  "nativeHermes": [
+    {
+      "path": "_expo/static/js/android/index-587f935739e3b31f561691650ae1468e.hbc",
+      "bytes": 4896803,
+      "sha256": "9e50f136d5d9d2f973fe6612b3856ed748cf084f60c271e2cdaaca30ebe84aaa"
+    },
+    {
+      "path": "_expo/static/js/ios/index-1099e2ed1911609641677a83f8c11e69.hbc",
+      "bytes": 4892488,
+      "sha256": "ba5dc47ad166a069645b739f1c157bde373ce9a2a1d3ced363009fba7b8dff37"
+    }
+  ],
+  "signedApplicationPackages": false,
+  "physicalDevices": 0,
+  "controls": [
+    "HTML entry and favicon resolve within /app/",
+    "Bundled HTTP endpoints target the production portal",
+    "Same-origin web form and notice routes included",
+    "Published web directory excludes native bundles",
+    "Generated fonts use mount-prefixed paths"
+  ]
+}

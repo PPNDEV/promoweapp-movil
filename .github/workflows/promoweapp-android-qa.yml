@@ -1,0 +1,92 @@
+name: Promoweapp Android QA
+
+on:
+  push:
+    branches:
+      - codex/shared-flows-20261203
+    paths:
+      - .github/workflows/promoweapp-android-qa.yml
+      - mobile/**
+      - src/**
+      - config/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_NO_DOTENV: '1'
+      EXPO_PUBLIC_USE_FIREBASE_EMULATORS: 'false'
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Android SDK
+        run: |
+          sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -n 1)
+          test -x "$sdkmanager"
+          if [[ ! -d "$ANDROID_HOME/ndk/27.1.12297006" ]]; then
+            "$sdkmanager" --sdk_root="$ANDROID_HOME" 'ndk;27.1.12297006'
+          fi
+          if [[ ! -x "$ANDROID_HOME/build-tools/37.0.0/apksigner" ]]; then
+            "$sdkmanager" --sdk_root="$ANDROID_HOME" 'build-tools;37.0.0'
+          fi
+          test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"
+      - name: Install and validate Expo app
+        working-directory: mobile
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx --no-install expo prebuild --platform android --no-install
+      - name: Build standalone QA APK
+        working-directory: mobile/android
+        run: |
+          grep -F "applicationId 'com.promoweapp.visitsantarosa'" app/build.gradle
+          sed -i "s/applicationId 'com\.promoweapp\.visitsantarosa'/applicationId 'com.promoweapp.visitsantarosa.qa'/" app/build.gradle
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=arm64-v8a,x86_64 -Pandroid.cmakeVersion=3.31.5
+      - name: Check and package APK
+        run: |
+          mkdir -p android-qa
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk android-qa/promoweapp-android-qa.apk
+          cd android-qa
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          "$tools/apksigner" verify --print-certs promoweapp-android-qa.apk > signature.txt
+          grep -F 'CN=Android Debug' signature.txt
+          "$tools/aapt" dump badging promoweapp-android-qa.apk > package.txt
+          grep -F "package: name='com.promoweapp.visitsantarosa.qa'" package.txt
+          grep -Fx "application-label:'Promoweapp'" package.txt
+          if grep -E '^application-label(-[^:]+)?:' package.txt | grep -vE ":'Promoweapp'$"; then
+            exit 1
+          fi
+          unzip -Z1 promoweapp-android-qa.apk > archive-files.txt
+          grep -Fx 'assets/index.android.bundle' archive-files.txt
+          grep -Fx 'lib/arm64-v8a/libreactnative.so' archive-files.txt
+          grep -Fx 'lib/x86_64/libreactnative.so' archive-files.txt
+          sha256sum promoweapp-android-qa.apk > sha256.txt
+          printf 'Commit: %s\nBuild: %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > build.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: promoweapp-android-qa-${{ github.sha }}
+          path: android-qa/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

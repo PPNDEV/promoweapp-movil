@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -10,9 +9,11 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { average, collection, count, getAggregateFromServer, limit, onSnapshot, query, where } from 'firebase/firestore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type AppPalette, useAppPalette } from '../../theme';
 import { postPublicForm } from '../../services/backend';
+import { db } from '../../services/firebase';
 import { FavoriteItem } from '../../services/touristFavorites';
 import { useTourismContent } from '../../context/TourismContentContext';
 import { moduleConfigs, TourismItem } from '../../services/tourismContent';
@@ -49,6 +50,10 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
   const [cedula, setCedula] = useState('');
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [submissionFeedback, setSubmissionFeedback] = useState<{ text: string; success?: boolean } | null>(null);
+  const [reviews, setReviews] = useState<{ id: string; nombre: string; opinion: string; calificacion: number }[]>([]);
+  const [reviewSummary, setReviewSummary] = useState<{ total: number; average: number } | null>(null);
+  const [reviewError, setReviewError] = useState('');
 
   const item = useMemo<TourismItem | undefined>(() => {
     if (type && id) {
@@ -64,6 +69,44 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
     if (!item) return;
     checkFavorite(item).then(setFavorite).catch(() => undefined);
   }, [item]);
+
+  useEffect(() => {
+    setReviews([]);
+    setReviewSummary(null);
+    setReviewError('');
+    if (!item) return;
+    let active = true;
+    let requestNumber = 0;
+    const approvedQuery = query(collection(db, 'resenas_turisticas'), where('estado', '==', 'aprobada'), where('objetivoId', '==', item.id));
+    const unsubscribe = onSnapshot(query(approvedQuery, limit(20)), { includeMetadataChanges: true }, (snapshot) => {
+      const currentRequest = ++requestNumber;
+      setReviews(snapshot.docs.map((entry) => ({
+        id: entry.id, nombre: String(entry.data().nombre || 'Visitante'),
+        opinion: String(entry.data().opinion || ''), calificacion: Number(entry.data().calificacion) || 0,
+      })));
+      if (snapshot.metadata.fromCache) {
+        setReviewError('El promedio de las reseñas se actualiza con conexión.');
+        return;
+      }
+      setReviewError('');
+      if (snapshot.empty) {
+        setReviewSummary({ total: 0, average: 0 });
+        return;
+      }
+      // Aggregate the full approved set, rather than calculating a page average.
+      void getAggregateFromServer(approvedQuery, { total: count(), average: average('calificacion') }).then((result) => {
+        if (active && currentRequest === requestNumber) {
+          setReviewSummary({ total: result.data().total, average: result.data().average ?? 0 });
+        }
+      }).catch(() => {
+        if (active && currentRequest === requestNumber) setReviewError('No se pudo actualizar el promedio.');
+      });
+    }, () => {
+      requestNumber++;
+      if (active) setReviewError('No se pudieron cargar las reseñas aprobadas.');
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [item?.id]);
 
   if (!item) {
     return (
@@ -84,14 +127,15 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
 
   const submitReview = async () => {
     if (!name.trim() || !/^\d{10}$/.test(cedula) || comment.trim().length < 10) {
-      Alert.alert('Revisa la reseña', 'Completa nombre, cédula y al menos 10 caracteres de comentario.');
+      setSubmissionFeedback({ text: 'Completa nombre, cédula y al menos 10 caracteres de comentario.' });
       return;
     }
     if (rating === 0) {
-      Alert.alert('Calificación pendiente', 'Selecciona una calificación de 1 a 5 estrellas.');
+      setSubmissionFeedback({ text: 'Selecciona una calificación de 1 a 5 estrellas.' });
       return;
     }
 
+    setSubmissionFeedback(null);
     setSubmitting(true);
     try {
       await postPublicForm('reviews', {
@@ -101,12 +145,12 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
         opinion: comment.trim(), calificacion: rating,
       });
       setCedula('');
-      Alert.alert('Reseña enviada', 'Tu opinión quedó pendiente de aprobación por el administrador.');
+      setSubmissionFeedback({ text: 'Reseña enviada. Tu opinión quedó pendiente de aprobación.', success: true });
       setRating(0);
       setComment('');
     } catch (error) {
-      Alert.alert('No se pudo enviar', error instanceof Error && error.message === 'duplicate-review'
-        ? 'Ya registraste una reseña para este lugar.' : 'Comprueba los datos y la conexión.');
+      setSubmissionFeedback({ text: error instanceof Error && error.message === 'duplicate-review'
+        ? 'Ya registraste una reseña para este lugar.' : 'No se pudo enviar. Comprueba los datos y la conexión.' });
     } finally {
       setSubmitting(false);
     }
@@ -148,6 +192,15 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
         </View>
 
         <View style={[styles.section, styles.reviewCard]}>
+          <Text style={styles.sectionTitle}>Reseñas aprobadas</Text>
+          <Text style={styles.sectionText}>{reviewSummary ? reviewSummary.total ? `${reviewSummary.average.toFixed(1)} / 5 · ${reviewSummary.total} reseñas aprobadas` : 'Todavía no hay reseñas aprobadas.' : reviewError ? 'Promedio no disponible.' : 'Consultando promedio…'}</Text>
+          {!!reviewError && <Text accessibilityRole="alert" style={styles.sectionText}>{reviewError}</Text>}
+          {reviews.map((review) => <View key={review.id} style={styles.infoPill}>
+            <Text style={styles.infoValue}>{review.nombre} · {review.calificacion} / 5</Text>
+            <Text style={styles.sectionText}>{review.opinion}</Text>
+          </View>)}
+        </View>
+        <View style={[styles.section, styles.reviewCard]}>
           <Text style={styles.sectionTitle}>Tu experiencia</Text>
           <Text style={styles.sectionText}>
             Las reseñas se envían a moderación antes de hacerse públicas, como indica el flujo de calidad del GAD.
@@ -172,7 +225,9 @@ export default function PlaceDetailsScreen({ route, navigation }: any) {
             onChangeText={setComment}
             multiline
           />
-          <TouchableOpacity style={[styles.submitButton, submitting && styles.submitButtonDisabled]} onPress={submitReview} disabled={submitting}>
+          {submissionFeedback && <Text accessibilityRole="alert" accessibilityLiveRegion="polite"
+            style={[styles.sectionText, submissionFeedback.success ? styles.reviewSuccess : styles.reviewFailure]}>{submissionFeedback.text}</Text>}
+          <TouchableOpacity accessibilityRole="button" style={[styles.submitButton, submitting && styles.submitButtonDisabled]} onPress={submitReview} disabled={submitting}>
             <Ionicons name="send-outline" size={18} color="#ffffff" />
             <Text style={styles.submitButtonText}>{submitting ? 'Enviando...' : 'Enviar reseña'}</Text>
           </TouchableOpacity>
@@ -224,6 +279,8 @@ const createStyles = (theme: AppPalette) => StyleSheet.create({
   sectionTitle: { color: theme.text, fontSize: 20, fontWeight: '900', marginBottom: 10 },
   sectionText: { color: theme.muted, lineHeight: 20, marginBottom: 12 },
   reviewCard: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 18, padding: 16, paddingBottom: 22 },
+  reviewSuccess: { color: theme.accent, fontWeight: '700' },
+  reviewFailure: { color: theme.text, fontWeight: '700' },
   infoPill: {
     padding: 12,
     borderRadius: 13,

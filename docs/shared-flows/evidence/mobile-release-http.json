@@ -1,0 +1,203 @@
+{
+  "checkedAt": "2026-12-03T21:03:53.388Z",
+  "projectId": "promoweapp",
+  "primarySite": "https://promoweapp.web.app",
+  "appWeb": "https://promoweapp.web.app/app/",
+  "checks": [
+    {
+      "name": "/",
+      "http": 200,
+      "sha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "expectedSha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/admin/moderacion",
+      "http": 200,
+      "sha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "expectedSha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/admin/publicaciones",
+      "http": 200,
+      "sha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "expectedSha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/api/contact preflight",
+      "http": 204,
+      "passed": true
+    },
+    {
+      "name": "/api/reviews preflight",
+      "http": 204,
+      "passed": true
+    },
+    {
+      "name": "/api/survey preflight",
+      "http": 204,
+      "passed": true
+    },
+    {
+      "name": "/api/visits preflight",
+      "http": 204,
+      "passed": true
+    },
+    {
+      "name": "/app canonical redirect",
+      "http": 301,
+      "destination": "https://promoweapp.web.app/app/",
+      "passed": true
+    },
+    {
+      "name": "/app/",
+      "http": 200,
+      "sha256": "f5f34c71bf5392a81f9d88a76cb0e0dcb49a81cc722fcb752a75a08ac1a90edf",
+      "expectedSha256": "f5f34c71bf5392a81f9d88a76cb0e0dcb49a81cc722fcb752a75a08ac1a90edf",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/app/_expo/static/js/web/index-e2e1799644e635b3a703aae6c2ee76d3.js",
+      "http": 200,
+      "sha256": "cfe46588ea3e13e7d2dc31236a14f6f7fd1b24d1c6d8e06cd1b9f8635d336eb4",
+      "expectedSha256": "cfe46588ea3e13e7d2dc31236a14f6f7fd1b24d1c6d8e06cd1b9f8635d336eb4",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/app/catalogo",
+      "http": 200,
+      "sha256": "f5f34c71bf5392a81f9d88a76cb0e0dcb49a81cc722fcb752a75a08ac1a90edf",
+      "expectedSha256": "f5f34c71bf5392a81f9d88a76cb0e0dcb49a81cc722fcb752a75a08ac1a90edf",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/app/favicon.ico",
+      "http": 200,
+      "sha256": "8184b2ca6c201c87bade03c6d01497e4cd1a416046ca8a48db0ae3c3c758fc8c",
+      "expectedSha256": "8184b2ca6c201c87bade03c6d01497e4cd1a416046ca8a48db0ae3c3c758fc8c",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/assets/index-67DbutvV.css",
+      "http": 200,
+      "sha256": "4c9a2c0078595ca32bf9f7add9ce01fe5b70d47774f920c2a23a21b8ae11b1ea",
+      "expectedSha256": "4c9a2c0078595ca32bf9f7add9ce01fe5b70d47774f920c2a23a21b8ae11b1ea",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/assets/index-DBBAmk9x.js",
+      "http": 200,
+      "sha256": "4e50502ab3cb345f5c9b5815704646e1c2d7014082537d7682a790f363f9cfea",
+      "expectedSha256": "4e50502ab3cb345f5c9b5815704646e1c2d7014082537d7682a790f363f9cfea",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/assets/rolldown-runtime-QTnfLwEv-DbbLDA2b.js",
+      "http": 200,
+      "sha256": "c37b4a713957d43d70615f951b8f1b66aa4fdcb435b0c66244d92a14a078257f",
+      "expectedSha256": "c37b4a713957d43d70615f951b8f1b66aa4fdcb435b0c66244d92a14a078257f",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/avisos",
+      "http": 200,
+      "sha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "expectedSha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/encuesta",
+      "http": 200,
+      "sha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "expectedSha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/login",
+      "http": 200,
+      "sha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "expectedSha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/mobile-verificacion.html",
+      "http": 200,
+      "sha256": "bedb2517040e285edf055e837adb0e0c42e9d092bf4954e88cb58f5279109448",
+      "expectedSha256": "bedb2517040e285edf055e837adb0e0c42e9d092bf4954e88cb58f5279109448",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/registro-editor",
+      "http": 200,
+      "sha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "expectedSha256": "99782fcc7bdc6f48c0a77ccb1de8fe57b0025584325e90a5952ab5c04f821a33",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "/sw.js",
+      "http": 200,
+      "sha256": "0326142cc12b7e9c3df9e5da6471adeca6f3e2382804b791340eff6f7375df46",
+      "expectedSha256": "0326142cc12b7e9c3df9e5da6471adeca6f3e2382804b791340eff6f7375df46",
+      "cspOK": true,
+      "passed": true
+    },
+    {
+      "name": "adminGetContentState requires auth",
+      "http": 401,
+      "status": "UNAUTHENTICATED",
+      "passed": true
+    },
+    {
+      "name": "editorGetSubmission requires auth",
+      "http": 401,
+      "status": "UNAUTHENTICATED",
+      "passed": true
+    },
+    {
+      "name": "editorListSubmissions requires auth",
+      "http": 401,
+      "status": "UNAUTHENTICATED",
+      "passed": true
+    },
+    {
+      "name": "rtdb accessByUid",
+      "http": 401,
+      "passed": true
+    },
+    {
+      "name": "rtdb content",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "name": "rtdb contentPending",
+      "http": 401,
+      "passed": true
+    },
+    {
+      "name": "rtdb contentSubmissions",
+      "http": 401,
+      "passed": true
+    }
+  ],
+  "passed": 28,
+  "failed": 0,
+  "scope": "Public asset digests, HTTP preflight, public catalogue and unauthenticated read-only denial. No authenticated publishing, native installation, CAPTCHA score or push receipt exercised."
+}

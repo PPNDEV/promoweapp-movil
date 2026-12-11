@@ -1,6 +1,6 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePreferences } from '../context/PreferencesContext';
 import { headerTitle } from '../navigation/headerState';
@@ -10,6 +10,12 @@ type Props = {
   settingsActive: boolean;
   onSettings?: () => void;
   onBack?: () => void;
+};
+
+const crestLabel = {
+  es: 'Escudo de Santa Rosa',
+  en: 'Santa Rosa municipal crest',
+  pt: 'Brasão municipal de Santa Rosa',
 };
 
 export default function AppHeader({ title, settingsActive, onSettings, onBack }: Props) {
@@ -32,9 +38,19 @@ export default function AppHeader({ title, settingsActive, onSettings, onBack }:
             <Ionicons name="arrow-back" color={text} size={22} />
           </Pressable>
         )}
-        <View style={styles.titles}>
-          <Text numberOfLines={1} style={[styles.brand, { color: accent }]}>Promoweapp</Text>
-          <Text accessibilityRole="header" numberOfLines={1} style={[styles.module, { color: text }]}>{title}</Text>
+        <View style={styles.identity}>
+          <Image
+            source={require('../../assets/promoweapp-crest.png')}
+            style={styles.crest}
+            resizeMode="contain"
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={crestLabel[language]}
+          />
+          <View style={styles.titles}>
+            <Text numberOfLines={1} style={[styles.brand, { color: accent }]}>Promoweapp</Text>
+            <Text accessibilityRole="header" numberOfLines={2} style={[styles.module, { color: text }]}>{title}</Text>
+          </View>
         </View>
         <Pressable
           accessibilityRole="button"
@@ -58,6 +74,8 @@ export default function AppHeader({ title, settingsActive, onSettings, onBack }:
 const styles = StyleSheet.create({
   safeArea: { borderBottomWidth: StyleSheet.hairlineWidth },
   row: { minHeight: 64, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  identity: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  crest: { width: 32, height: 39, flexShrink: 0 },
   titles: { flex: 1, minWidth: 0, gap: 2 },
   brand: { fontSize: 12, fontWeight: '700' },
   module: { fontSize: 21, fontWeight: '800' },

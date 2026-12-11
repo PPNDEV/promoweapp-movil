@@ -1,0 +1,19 @@
+{
+  "projectId": "demo-promoweapp",
+  "environment": "Local Firebase emulators only",
+  "startedAt": "2026-12-03T20:12:13.829Z",
+  "readStatuses": {
+    "test-admin": 200,
+    "test-editor": 403,
+    "test-viewer": 403,
+    "anonymous": 403
+  },
+  "clientWriteStatuses": {
+    "test-admin": 403,
+    "test-editor": 403,
+    "test-viewer": 403,
+    "anonymous": 403
+  },
+  "passed": true,
+  "completedAt": "2026-12-03T20:12:14.607Z"
+}

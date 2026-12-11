@@ -30,7 +30,8 @@ for (const key of [...required, ...optional]) {
 }
 
 const missing = required.map((key) => `EXPO_PUBLIC_${key}`).filter((name) => !(env[name] ?? localEnv[name]));
-if (missing.length) {
+const emulatorMode = (env.EXPO_PUBLIC_USE_FIREBASE_EMULATORS ?? localEnv.EXPO_PUBLIC_USE_FIREBASE_EMULATORS) === 'true';
+if (missing.length && !emulatorMode) {
   console.error(`Falta la configuración pública de Firebase: ${missing.join(', ')}. Revisa mobile/.env.local o ../.env.`);
   process.exit(1);
 }

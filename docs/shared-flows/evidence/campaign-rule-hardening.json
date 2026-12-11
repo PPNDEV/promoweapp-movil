@@ -1,0 +1,30 @@
+{
+  "projectId": "demo-promoweapp",
+  "startedAt": "2026-12-03T20:18:40.165Z",
+  "environment": "Local Firebase demo emulators only; no production writes",
+  "checks": [
+    {
+      "name": "campaign history is administrator-readable and all client writes remain forbidden",
+      "passed": true,
+      "durationMs": 644,
+      "fixtureId": "services-rules-mx7zz7vn-campaign",
+      "fixtureTransport": "not-invoked",
+      "administratorRead": 200,
+      "editorRead": 403,
+      "anonymousRead": 403,
+      "clientUpdate": 403,
+      "clientDelete": 403,
+      "providerDetailsPrivate": 403
+    }
+  ],
+  "sourceHashes": {
+    "firestore.rules": "000036078bceae014f46f3549c3866e8d413c95dbba36cea07bf1e50f95eb038",
+    "database.rules.json": "225695a3188e68ee9aaa1046f77780da5c6908a0f0dea28bcfab1ebe52e4ae73",
+    "functions/src/admin.js": "7ed1cb4e3a18bc142625aea8a5a0885b0430624b5061b31d61d9f60f6616725f",
+    "functions/src/lib/editorialProjection.js": "29c8b80625688366bf66c88fab04ff3b487a04352cb5744cae19bad298396e33",
+    "scripts/verify-service-rule-hardening.mjs": "3aaaa4dc3a6e225625beed88a95e71f393b544ebbb0102582935025bcc33f793"
+  },
+  "finishedAt": "2026-12-03T20:18:40.873Z",
+  "passed": 1,
+  "failed": 0
+}

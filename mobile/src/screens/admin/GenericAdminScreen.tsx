@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, FlatList, Pressable, Alert, Modal, TextInput, ActivityIndicator } from 'react-native';
 import { ref, onValue } from 'firebase/database';
-import { httpsCallable } from 'firebase/functions';
+import { randomUUID } from 'expo-crypto';
 import { Ionicons } from '@expo/vector-icons';
-import { rtdb, functions } from '../../services/firebase';
+import { rtdb } from '../../services/firebase';
+import { callBackend } from '../../services/backend';
+import { confirmAction } from '../../services/confirmAction';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ManagementButton, ManagementNotice, ManagementPage } from '../../components/ManagementControls';
 import { createManagementStyles } from '../../components/managementStyles';
@@ -13,6 +15,7 @@ export default function GenericAdminScreen({ route }: any) {
   const theme = useAppPalette();
   const styles = useMemo(() => createManagementStyles(theme), [theme]);
   const { nodeKey, title, fields } = route.params;
+  const kind = nodeKey === 'galeria' ? 'galeria' : 'listing';
   
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,9 +24,10 @@ export default function GenericAdminScreen({ route }: any) {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [formPayload, setFormPayload] = useState<Record<string, any>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [revision, setRevision] = useState<string | null>(null);
 
   useEffect(() => {
-    const nodeRef = ref(rtdb, `content/listings/${nodeKey}`);
+    const nodeRef = ref(rtdb, kind === 'listing' ? `content/listings/${nodeKey}` : `content/${nodeKey}`);
     const unsub = onValue(nodeRef, (snapshot) => {
       const val = snapshot.val();
       if (!val) {
@@ -37,52 +41,60 @@ export default function GenericAdminScreen({ route }: any) {
       }
       setLoading(false);
       setError('');
-    }, (error) => {
-      console.warn(`RTDB listener error for content/${nodeKey}:`, error);
+    }, () => {
       setError('No se pudo cargar el contenido.');
       setLoading(false);
     });
 
     return () => unsub();
-  }, [nodeKey]);
+  }, [nodeKey, kind]);
 
   const openNew = () => {
     setEditingItem(null);
-    setFormPayload({});
+    setFormPayload(kind === 'galeria' ? { tipo: 'imagen' } : {});
+    setRevision(null);
     setModalVisible(true);
   };
 
-  const openEdit = (item: any) => {
-    setEditingItem(item);
-    setFormPayload({ ...item });
-    setModalVisible(true);
+  const openEdit = async (item: any) => {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      const state = await callBackend<{ data: Record<string, unknown>; revision: string | null }>('adminGetContentState', { nodeKey, id: item.id, kind });
+      setEditingItem(item);
+      setFormPayload(state.data || {});
+      setRevision(state.revision);
+      setModalVisible(true);
+    } catch { Alert.alert('No se pudo abrir', 'Comprueba tu conexión y vuelve a intentar.'); }
+    finally { setIsSaving(false); }
   };
 
-  const handleDelete = (id: string) => {
-    Alert.alert('Confirmar', '¿Eliminar este elemento permanentemente?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Eliminar', style: 'destructive', onPress: async () => {
+  const handleDelete = async (id: string) => {
+    if (isSaving) return;
+    let state: { revision: string | null; data: Record<string, unknown> };
+    try { state = await callBackend('adminGetContentState', { nodeKey, id, kind }); }
+    catch { Alert.alert('No se pudo comprobar', 'Conecta a internet y vuelve a intentar.'); return; }
+    confirmAction('Eliminar publicación', `Se retirará ${String(state.data?.nombre || state.data?.titulo || 'este registro')} del catálogo público.`, () => { void (async () => {
           try {
-            const adminDeleteContent = httpsCallable(functions, 'adminDeleteContent');
-            await adminDeleteContent({ nodeKey, id, kind: 'listing' });
+            setIsSaving(true);
+            await callBackend('adminDeleteContent', { nodeKey, id, kind, expectedRevision: state.revision });
           } catch (error: any) {
             Alert.alert('Error', error.message || 'Error al eliminar');
-          }
-      }}
-    ]);
+          } finally { setIsSaving(false); }
+      })(); }, true);
   };
 
   const handleSave = async () => {
+    if (isSaving) return;
     setIsSaving(true);
     try {
-      const id = editingItem?.id || `m_${Date.now()}`;
-      const adminUpsertContent = httpsCallable(functions, 'adminUpsertContent');
+      const id = editingItem?.id || `m_${randomUUID()}`;
       
-      await adminUpsertContent({ 
+      await callBackend('adminUpsertContent', {
         nodeKey, 
-        kind: 'listing',
-        itemData: { ...formPayload },
-        id 
+        kind,
+        itemData: { ...formPayload, ...(nodeKey === 'cooperativas' ? { nombre: formPayload.nombre || formPayload.cooperativa } : {}) },
+        id, expectedRevision: revision,
       });
       
       setModalVisible(false);
@@ -99,8 +111,8 @@ export default function GenericAdminScreen({ route }: any) {
         <Text style={styles.label}>{item.nombre || item.cooperativa || item.titulo || 'Sin título'}</Text>
         {!!(item.isla || item.ruta || item.fecha) && <Text style={styles.muted}>{item.isla || item.ruta || item.fecha}</Text>}
       </View>
-      <ManagementButton styles={styles} title="Editar" icon="create-outline" onPress={() => openEdit(item)} />
-      <ManagementButton styles={styles} title="Eliminar" icon="trash-outline" variant="danger" onPress={() => handleDelete(item.id)} />
+      <ManagementButton styles={styles} title="Editar" disabled={isSaving} icon="create-outline" onPress={() => void openEdit(item)} />
+      <ManagementButton styles={styles} title="Eliminar" disabled={isSaving} icon="trash-outline" variant="danger" onPress={() => void handleDelete(item.id)} />
     </View>
   );
 
@@ -117,7 +129,7 @@ export default function GenericAdminScreen({ route }: any) {
         ListEmptyComponent={loading ? <ActivityIndicator color={theme.accent} accessibilityLabel="Cargando contenido" />
           : <ManagementNotice styles={styles} icon="documents-outline" text={error || 'No hay elementos registrados.'} />}
       />
-      <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setModalVisible(false)}>
+      <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => { if (!isSaving) setModalVisible(false); }}>
         <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
           <ManagementPage styles={styles}>
             <View style={styles.card}>
@@ -127,7 +139,7 @@ export default function GenericAdminScreen({ route }: any) {
                   <Ionicons name="close-outline" size={24} color={theme.accent} />
                 </Pressable>
               </View>
-              {(fields as string[]).map((field) => {
+              {(kind === 'listing' ? [...fields, 'lat', 'lng'] : fields as string[]).map((field: string) => {
                 const label = fieldLabels[field] ?? field;
                 const multiline = field === 'descripcion' || field === 'servicios';
                 return (
@@ -156,5 +168,7 @@ const fieldLabels: Record<string, string> = {
   puntoSalida: 'Muelle de salida', puntoLlegada: 'Muelle de llegada', fecha: 'Fecha', hora: 'Hora',
   lugar: 'Lugar', tipo: 'Tipo', organizador: 'Organizador', nombreCientifico: 'Nombre científico',
   titulo: 'Título',
+  precio: 'Tarifa referencial (USD)', mapsUrl: 'Enlace de Google Maps', ingredientes: 'Ingredientes principales',
+  lat: 'Latitud', lng: 'Longitud', url: 'URL de la imagen',
 };
 

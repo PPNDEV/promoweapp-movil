@@ -1,14 +1,15 @@
-function normalizeRateKey(rawKey) {
+const crypto = require("node:crypto");
+
+function normalizeRateKey(rawKey, secret) {
   const normalized = String(rawKey || "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 200);
-  if (!normalized) {
-    return "unknown";
-  }
-
-  const encoded = Buffer.from(normalized).toString("base64");
-  return encoded.replace(/[=+/]/g, "_").slice(0, 200);
+  // Do not put reversible IP addresses into Firestore document names.
+  const hasher = secret
+    ? crypto.createHmac("sha256", secret)
+    : crypto.createHash("sha256");
+  return hasher.update(normalized || "unknown").digest("hex");
 }
 
 function createRateLimiter({ db, FieldValue, Timestamp, collectionName }) {
@@ -16,7 +17,7 @@ function createRateLimiter({ db, FieldValue, Timestamp, collectionName }) {
 
   async function enforceRateLimit(key, limit, windowMs) {
     const now = Date.now();
-    const docId = normalizeRateKey(key);
+    const docId = normalizeRateKey(key, process.env.IP_HASH_SECRET);
     const ref = db.collection(limitCollection).doc(docId);
 
     const result = await db.runTransaction(async (transaction) => {

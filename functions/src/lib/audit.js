@@ -13,7 +13,7 @@ async function logAdminAction({ db, FieldValue, logger }, uid, action, details) 
   try {
     await db.collection("adminAudit").add(payload);
   } catch (error) {
-    logger.warn("admin audit log failed", error);
+    logger.warn("admin audit log failed", { code: "audit-write-failed", uid, action });
   }
 }
 

@@ -3,13 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <title>Verificación de Promoweapp</title>
+  <link rel="stylesheet" href="/mobile-verificacion.css">
   <script src="/mobile-verificacion.js" defer></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 </head>
 <body>
-  <h1>Verificación</h1>
-  <div id="captcha"></div>
-  <p id="status" role="status">Cargando verificación…</p>
+  <main>
+    <img src="/escudo-vector-02-247x300.png" alt="Promoweapp" width="56" height="68">
+    <h1>Verificación de seguridad</h1>
+    <p>Completa esta comprobación para continuar en Promoweapp.</p>
+    <div id="captcha"></div>
+    <p id="status" role="status" aria-live="polite">Preparando la comprobación…</p>
+    <button id="retry" type="button" hidden>Volver a intentar</button>
+  </main>
 </body>
 </html>

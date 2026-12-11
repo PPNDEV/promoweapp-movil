@@ -1,0 +1,17 @@
+{
+  "firebase": {
+    "apiKey": "AIzaSyC2UXyhlpb4FyyxQCS8OyqBpN2P2Uw9vUE",
+    "authDomain": "promoweapp.firebaseapp.com",
+    "projectId": "promoweapp",
+    "databaseURL": "https://promoweapp-default-rtdb.firebaseio.com",
+    "storageBucket": "promoweapp.firebasestorage.app",
+    "messagingSenderId": "668360803552",
+    "appId": "1:668360803552:web:421fd2102b917442d77c85",
+    "measurementId": "G-5JS9X2EY7S"
+  },
+  "captcha": {
+    "turnstileSiteKey": "0x4AAAAAADi1jmHXvsIF0hih",
+    "recaptchaSiteKey": "6LduVz4uAAAAAKR6Etw-Utm1M78G6OCl1pcju73l"
+  },
+  "webPushPublicKey": "BGTLv7_qk2h9E47BzlQWfC1ivBh_mCVMKG6aOarS_-98Q9-HTO2xfG2cowE4JqMPWFY4Qsv_5qK3Y6Hym39_D0Y"
+}
