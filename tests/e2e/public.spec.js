@@ -11,8 +11,23 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test("la invitación abre la encuesta y no vuelve al regresar a la portada", async ({ page }) => {
+  await page.goto("/");
+  const invitation = page.getByRole("dialog", { name: /Qué te parece Promoweapp/i });
+  await invitation.getByRole("link", { name: "Ir a la encuesta" }).click();
+  await expect(page).toHaveURL(/\/#encuesta-satisfaccion$/);
+  const survey = page.locator("#encuesta-satisfaccion");
+  await expect(survey.getByRole("heading")).toBeInViewport();
+  await expect(survey.getByLabel("Nombre completo")).toBeVisible();
+  await expect(survey.getByLabel("Cédula", { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".home-cover")).toBeVisible();
+  await expect(invitation).toHaveCount(0);
+});
+
 test("inicio usa únicamente portada y contenido público de Firebase", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Seguir navegando" }).click();
 
   await expect(page.locator(".hero-slide.active img")).toHaveAttribute(
     "src",
@@ -26,6 +41,7 @@ test("inicio usa únicamente portada y contenido público de Firebase", async ({
 
 test("la navegación cliente de Inicio a Explorar no activa el ErrorBoundary", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Seguir navegando" }).click();
   await page.getByRole("link", { name: "Explorar", exact: true }).click();
 
   await expect(page).toHaveURL(/\/explorar$/);
@@ -48,6 +64,7 @@ test("exploración conserva filtros compartibles y abre el detalle", async ({ pa
 
 test("mapa y contacto muestran únicamente valores publicados", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Seguir navegando" }).click();
   // Reproduce un desplazamiento gradual para activar las secciones diferidas
   // que usan IntersectionObserver.
   for (let top = 400; top <= 2_400; top += 400) {

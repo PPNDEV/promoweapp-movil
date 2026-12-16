@@ -1,0 +1,134 @@
+html:has(.survey-invitation[open]) {
+  overflow: hidden;
+}
+#visitor-survey-title {
+  scroll-margin-top: 7rem;
+  outline: none;
+}
+.survey-invitation {
+  margin: auto;
+  width: min(29rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 20px 64px rgb(3 18 32 / 45%);
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ocean) var(--navy);
+}
+.survey-invitation:not([open]) {
+  display: none;
+}
+.survey-invitation::backdrop {
+  background: rgb(4 22 39 / 68%);
+  backdrop-filter: blur(5px);
+}
+.survey-invitation-body {
+  --photo-height: clamp(7rem, 24dvh, 12.5rem);
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--photo-height) - 1.5rem) clamp(1.25rem, 6vw, 2.5rem) 1.125rem;
+  text-align: center;
+}
+.survey-invitation-body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--photo-height);
+  background:
+    linear-gradient(transparent 32%, var(--navy)),
+    url("/hero2.png") center 42% / cover;
+}
+.survey-invitation-body h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 7.5vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: inherit;
+  text-wrap: balance;
+}
+.survey-invitation-body h2 span {
+  display: block;
+  color: var(--gold);
+}
+.survey-invitation-body p {
+  max-width: 34ch;
+  margin: 1rem auto 1.5rem;
+  color: var(--ocean-light);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.survey-invitation button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.survey-invitation .survey-invitation-link,
+.survey-invitation-skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  font: 600 1rem/1.25 var(--font-heading);
+  border-radius: var(--radius);
+}
+.survey-invitation .survey-invitation-link {
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  color: var(--navy);
+  background: var(--gold);
+  font-weight: 700;
+}
+.survey-invitation-skip {
+  margin-top: 0.375rem;
+}
+.survey-invitation .survey-invitation-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: rgb(7 27 46 / 80%);
+  border-radius: 50%;
+}
+.survey-invitation :is(a, button):focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .survey-invitation .survey-invitation-link:hover {
+    background: var(--gold-light);
+  }
+  .survey-invitation button:hover {
+    color: var(--gold);
+  }
+}
+@media (max-height: 530px) {
+  .survey-invitation-body {
+    --photo-height: 5.75rem;
+    padding-bottom: 0.5rem;
+  }
+  .survey-invitation-body h2 {
+    font-size: 1.6rem;
+  }
+  .survey-invitation-body p {
+    margin: 0.6rem auto 0.9rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .survey-invitation[open] {
+    animation: invite-enter 360ms cubic-bezier(.16, 1, .3, 1);
+  }
+  @keyframes invite-enter {
+    from { opacity: 0.45; transform: translateY(16px) scale(0.97); }
+  }
+}

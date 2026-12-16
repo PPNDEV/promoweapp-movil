@@ -5,6 +5,7 @@ import { AuthContext, ContentContext, LanguageContext } from "../config/contexts
 import EmailVerificationActions from "../components/EmailVerificationActions.jsx";
 import MotionEffects from "../components/MotionEffects.jsx";
 import SessionExpiryGuard from "../components/SessionExpiryGuard.jsx";
+import SurveyInvitation from "../components/SurveyInvitation.jsx";
 import "../styles/public-utilities.css";
 import {
   a as Route,
@@ -3199,7 +3200,7 @@ function Jt() {
       : window.setTimeout(() => qt(), 3e3));
 }
 function Yt() {
-  let { t: e } = useLanguage(),
+  let { t: e, language } = useLanguage(),
     t = Routes(),
     [n, r] = (0, React.useState)(() => localStorage.getItem(Wt));
   if (
@@ -3218,7 +3219,7 @@ function Yt() {
     }, [n]),
     n)
   )
-    return null;
+    return t.pathname === "/" && !t.hash ? <SurveyInvitation language={language} /> : null;
   let i = (e) => {
     (localStorage.setItem(Wt, e),
       r(e),

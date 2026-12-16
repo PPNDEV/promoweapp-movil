@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { submissionReceipt, filterSubmissions, listingFormData } from "../src/lib/editorSubmissions.js";
 import { favoriteKey, readFavorites, toggleFavorite, visitorInstallationId } from "../src/lib/visitorPreferences.js";
+import { dismissSurveyInvitation, rememberSurveyResponse, shouldInviteToSurvey } from "../src/lib/visitorPreferences.js";
 import { sessionRemainingMs, MAX_SESSION_MS } from "../src/lib/sessionPolicy.js";
 import { browserPosition } from "../src/lib/browserLocation.js";
 import { surveyStatisticRows, surveyStatisticsCsv } from "../src/lib/surveyStatistics.js";
@@ -51,6 +52,24 @@ test("submission filters use status and correlation identifiers", () => {
   assert.equal(filterSubmissions(rows, "todos", "")[0].estado, "rechazado");
 });
 const memory = () => { const map = new Map(); return { getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) }; };
+test("survey invitation is dismissed per tab and suppressed across visits after a response", () => {
+  const browser = { localStorage: memory(), sessionStorage: memory() };
+  browser.localStorage.setItem("promoweapp-installation-v1", "unrelated-installation");
+  assert.equal(shouldInviteToSurvey(browser), true);
+  dismissSurveyInvitation(browser);
+  assert.equal(shouldInviteToSurvey(browser), false);
+  browser.sessionStorage = memory();
+  assert.equal(shouldInviteToSurvey(browser), true);
+  rememberSurveyResponse(browser);
+  browser.sessionStorage = memory();
+  assert.equal(shouldInviteToSurvey(browser), false);
+});
+test("unavailable storage does not block navigation or fail a survey receipt", () => {
+  const blocked = { get localStorage() { throw Error("blocked"); } };
+  assert.equal(shouldInviteToSurvey(blocked), false);
+  assert.doesNotThrow(() => dismissSurveyInvitation(blocked));
+  assert.doesNotThrow(() => rememberSurveyResponse(blocked));
+});
 test("favorites keep stable identifiers across title and locale changes", () => {
   const storage = memory();
   const key = favoriteKey("hospedajes", { origin: "listing", id: "public-stable-id", title: "Posada" });

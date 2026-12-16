@@ -4,6 +4,7 @@ import {
   d as preloadModule,
   m as loadReact,
   r as Link,
+  s as useLocation,
   t as loadJsxRuntime,
 } from "../vendor/react-vendor-Dn9scbJl.js";
 import {
@@ -22,6 +23,7 @@ import {
 } from "./App.jsx";
 import { t as Component_h } from "./ContentImage.jsx";
 import { translateEditorialTree } from "../locales/editorial-translations.js";
+import { surveySectionId } from "../lib/visitorPreferences.js";
 
 const androidDownload = {
   url: "https://firebasestorage.googleapis.com/v0/b/promoweapp.firebasestorage.app/o/descargas%2Fandroid%2F1.0.2-098cb71%2FPromoweapp.apk?alt=media&token=6c2a5a4a-e404-4b67-bf1e-646cc8b9480e",
@@ -365,12 +367,15 @@ function LazySection({
   minHeight: t = 320,
   rootMargin: n = `500px 0px`,
   ready: r = !0,
+  eager = false,
 }) {
   let [i, a] = (0, React.useState)(() => !window.IntersectionObserver),
     o = (0, React.useRef)(null);
   return (
     (0, React.useEffect)(() => {
-      if (i || !r || !window.IntersectionObserver) return;
+      if (i) return;
+      if (eager) { a(true); return; }
+      if (!r || !window.IntersectionObserver) return;
       let e = new IntersectionObserver(
         ([t]) => {
           t.isIntersecting && (a(!0), e.disconnect());
@@ -380,7 +385,7 @@ function LazySection({
         },
       );
       return (o.current && e.observe(o.current), () => e.disconnect());
-    }, [r, n, i]),
+    }, [r, n, i, eager]),
     (
       <div
         ref={o}
@@ -465,6 +470,7 @@ function StatItem({ statKey: e, value: t }) {
 }
 function Home() {
   const { t: translate, locale } = useLanguage();
+  const surveyRequested = useLocation().hash === `#${surveySectionId}`;
   let { siteSettings: e, loading: t } = useContent(),
     n = !t,
     r = Object.entries(e?.stats || {}).filter(([, e]) => {
@@ -528,8 +534,8 @@ function Home() {
           <LazySection ready={n}>
             <O />
           </LazySection>
-          <LazySection ready={n}>
-            <Component_k />
+          <LazySection ready={n} eager={surveyRequested}>
+            <Component_k requested={surveyRequested} />
           </LazySection>
         </main>
         <Footer />

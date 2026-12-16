@@ -1,4 +1,25 @@
 const favoritesKey = "promoweapp-favorites-v1";
+export const surveySectionId = "encuesta-satisfaccion";
+const invitationKey = `promoweapp-invitation-${surveySectionId}-v1`;
+const answeredKey = `promoweapp-answered-${surveySectionId}-v1`;
+
+export function shouldInviteToSurvey(browser = globalThis) {
+  try {
+    return !browser.localStorage.getItem(answeredKey) && !browser.sessionStorage.getItem(invitationKey);
+  } catch {
+    return false;
+  }
+}
+
+export function dismissSurveyInvitation(browser = globalThis) {
+  try { browser.sessionStorage.setItem(invitationKey, "1"); } catch {}
+}
+
+export function rememberSurveyResponse(browser = globalThis) {
+  // A storage failure must not turn a confirmed submission into an error.
+  try { browser.localStorage.setItem(answeredKey, "1"); } catch { dismissSurveyInvitation(browser); }
+}
+
 export function favoriteKey(moduleKey, item) { return `${moduleKey}:${item.origin || "editorial"}:${item.id}`; }
 export function readFavorites(storage = globalThis.localStorage) {
   try { const value = JSON.parse(storage.getItem(favoritesKey) || "[]"); return Array.isArray(value) ? [...new Set(value.filter(item => typeof item === "string" && item.length < 240))].slice(0, 500) : []; } catch { return []; }

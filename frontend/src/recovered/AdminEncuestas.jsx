@@ -643,38 +643,45 @@ function AdminEncuestas({
   let [n, r] = (0, _.useState)([]),
     [a, v] = (0, _.useState)(!0),
     [loadError, setLoadError] = (0, _.useState)(``),
-    y = (0, _.useCallback)(
-      async () =>
-        (
-          await u(p(l(h, `encuestas_satisfaccion`), f(`fecha`, `desc`), d(Y)))
-        ).docs.filter(doc => doc.data().schemaVersion !== 2).map((e) => {
-          let t = e.data();
-          return {
-            id: e.id,
-            nombre: t.nombre || ``,
-            cedula: t.cedula || ``,
-            visitorType: t.visitor_type || ``,
-            country: t.country || ``,
-            province: t.province || t.city || ``,
-            phone: t.phone || ``,
-            email: t.email || ``,
-            usabilityRating: t.usability_rating || 0,
-            designRating: t.design_rating || 0,
-            informationRating: t.information_rating || 0,
-            foundInformation: t.found_information || ``,
-            puntuacion: t.puntuacion || 0,
-            comentarios: t.comentarios || t.comment || ``,
-            fecha: t.fecha?.toDate?.() || null,
-          };
-        }),
-      [],
+    [pageSize, setPageSize] = (0, _.useState)(Y),
+    [hasMore, setHasMore] = (0, _.useState)(false);
+  const y = (0, _.useCallback)(async () => {
+    const snapshot = await u(
+      p(l(h, "encuestas_satisfaccion"), f("fecha", "desc"), d(pageSize + 1)),
     );
+    return {
+      hasMore: snapshot.size > pageSize,
+      rows: snapshot.docs.slice(0, pageSize).map((e) => {
+        let t = e.data();
+        return {
+          id: e.id,
+          nombre: t.schemaVersion === 2 ? "Respuesta anónima" : t.nombre || ``,
+          cedula: t.cedula || ``,
+          visitorType: t.visitor_type || ``,
+          country: t.country || ``,
+          province: t.province || t.city || ``,
+          phone: t.phone || ``,
+          email: t.email || ``,
+          usabilityRating: t.usability_rating || 0,
+          designRating: t.design_rating || 0,
+          informationRating: t.information_rating || 0,
+          foundInformation: t.found_information || ``,
+          puntuacion: t.puntuacion || 0,
+          comentarios: t.comentarios || t.comment || ``,
+          fecha: t.fecha?.toDate?.() || null,
+        };
+      }),
+    };
+  }, [pageSize]);
   (0, _.useEffect)(() => {
     let e = !0;
     return (
       y()
-        .then((t) => {
-          e && r(t);
+        .then(({ rows, hasMore }) => {
+          if (e) {
+            r(rows);
+            setHasMore(hasMore);
+          }
         })
         .catch(() => {
           e && setLoadError(`No se pudieron cargar las encuestas. Verifica tus permisos y pulsa Actualizar para volver a intentar.`);
@@ -691,7 +698,9 @@ function AdminEncuestas({
     v(!0);
     setLoadError(``);
     try {
-      r(await y());
+      const { rows, hasMore } = await y();
+      r(rows);
+      setHasMore(hasMore);
     } catch {
       setLoadError(`No se pudieron cargar las encuestas. Verifica tus permisos y pulsa Actualizar para volver a intentar.`);
     } finally {
@@ -736,7 +745,7 @@ function AdminEncuestas({
         <div className={`admin-table-header`}>
           <h2>
             <Icon_u className={`inline-icon`} aria-hidden={`true`} />
-            {`Histórico de encuestas anteriores (`}
+            {`Encuestas de satisfacción (`}
             {S}
             {`)`}
           </h2>
@@ -793,7 +802,7 @@ function AdminEncuestas({
             <div className={`admin-survey-value admin-survey-value-gold`}>
               {S}
             </div>
-            <div className={`admin-survey-label`}>{`Total respuestas`}</div>
+            <div className={`admin-survey-label`}>{`Respuestas cargadas`}</div>
           </div>
           <div className={`admin-survey-distribution`}>
             {w.map((e) => (
@@ -812,12 +821,18 @@ function AdminEncuestas({
             ))}
           </div>
         </div>
-        {!a && n.length >= Y && (
-          <p className={`admin-inspector-muted admin-inspector-pad`}>
-            {`Mostrando las `}
-            {Y}
-            {` encuestas mas recientes para reducir lecturas.`}
-          </p>
+        {!a && hasMore && (
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => {
+              setLoadError("");
+              v(true);
+              setPageSize(size => size + Y);
+            }}
+          >
+            Cargar más encuestas
+          </button>
         )}
         {a ? (
           <div className={`admin-loading-state`}>{`Cargando encuestas...`}</div>
@@ -842,7 +857,7 @@ function AdminEncuestas({
                 <tr key={e.id}>
                   <td>
                     <div>{e.nombre || <em>{`Sin nombre`}</em>}</div>
-                    <small>{e.cedula || `Sin cedula`}</small>
+                    {e.cedula && <small>{e.cedula}</small>}
                   </td>
                   <td>
                     <div>{X[e.visitorType] || e.visitorType || `-`}</div>
