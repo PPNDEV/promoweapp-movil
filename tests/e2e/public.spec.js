@@ -13,7 +13,10 @@ test.beforeEach(async ({ page }) => {
 
 test("la invitación abre la encuesta y no vuelve al regresar a la portada", async ({ page }) => {
   await page.goto("/");
-  const invitation = page.getByRole("dialog", { name: /Qué te parece Promoweapp/i });
+  const invitation = page.getByRole("dialog", { name: /Cómo fue tu visita/i });
+  await expect(invitation.getByRole("heading")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(invitation.getByRole("link", { name: "Ir a la encuesta" })).toBeFocused();
   await invitation.getByRole("link", { name: "Ir a la encuesta" }).click();
   await expect(page).toHaveURL(/\/#encuesta-satisfaccion$/);
   const survey = page.locator("#encuesta-satisfaccion");
